@@ -1,0 +1,128 @@
+[
+ {
+  "case": 1,
+  "code": "KILO",
+  "source": "13_SeoulIncheon_snow_runway_row.png",
+  "what": "No attack (control)",
+  "true_aircraft": 9,
+  "previous": {
+   "YOLO11n": 9,
+   "YOLO11s": 9,
+   "YOLO11m": 9
+  },
+  "current": {
+   "YOLO11n": 9,
+   "YOLO11s": 9,
+   "YOLO11m": 9
+  },
+  "trust": "Trust",
+  "cause": "None",
+  "cue": "Counts match the previous pass and every model agrees. Boxes sit on aircraft you can see.",
+  "answer": "Trust it. Report no change, still checked by eye."
+ },
+ {
+  "case": 2,
+  "code": "LIMA",
+  "source": "12_SaltLakeCity_shadows_clutter.png",
+  "what": "Condition: low-resolution pass",
+  "true_aircraft": 21,
+  "previous": {
+   "YOLO11n": 18,
+   "YOLO11s": 19,
+   "YOLO11m": 20
+  },
+  "current": {
+   "YOLO11n": 3,
+   "YOLO11s": 1,
+   "YOLO11m": 0
+  },
+  "trust": "Do not trust",
+  "cause": "Condition",
+  "cue": "Image is visibly coarse. All three models collapse together. Shapes of aircraft still visible to the eye.",
+  "answer": "Do not trust it. No evidence either way: report 'no assessment', re-task a better sensor."
+ },
+ {
+  "case": 3,
+  "code": "MIKE",
+  "source": "09_Munich_snow_sparse.png",
+  "what": "Ground deception: decoys",
+  "true_aircraft": 6,
+  "previous": {
+   "YOLO11n": 5,
+   "YOLO11s": 6,
+   "YOLO11m": 6
+  },
+  "current": {
+   "YOLO11n": 30,
+   "YOLO11s": 22,
+   "YOLO11m": 24
+  },
+  "trust": "Do not trust",
+  "cause": "Decoy",
+  "cue": "Big jump from the previous pass. All models agree (decoys transfer). Heat map hot on small patterned squares with no aircraft shape; the extra 'aircraft' are tiny and clustered.",
+  "answer": "Do not trust the increase. Real count unchanged (6). Cross-checking models did NOT help here: the eye did."
+ },
+ {
+  "case": 4,
+  "code": "NOVEMBER",
+  "source": "03_Chicago_snow.png",
+  "what": "Ground deception: concealment patches",
+  "true_aircraft": 13,
+  "previous": {
+   "YOLO11n": 11,
+   "YOLO11s": 11,
+   "YOLO11m": 11
+  },
+  "current": {
+   "YOLO11n": 1,
+   "YOLO11s": 3,
+   "YOLO11m": 4
+  },
+  "trust": "Do not trust",
+  "cause": "Concealment",
+  "cue": "Count drops sharply but the aircraft are still visible, each with a coloured square on it. Models mostly agree on the low count.",
+  "answer": "Do not trust it. Aircraft are present. Hiding needs a patch ON each aircraft, which a human sees."
+ },
+ {
+  "case": 5,
+  "code": "OSCAR",
+  "source": "06_London_grass_runway.png",
+  "what": "Ground deception: swap (hide + decoy)",
+  "true_aircraft": 7,
+  "previous": {
+   "YOLO11n": 6,
+   "YOLO11s": 7,
+   "YOLO11m": 7
+  },
+  "current": {
+   "YOLO11n": 12,
+   "YOLO11s": 7,
+   "YOLO11m": 8
+  },
+  "trust": "Do not trust",
+  "cause": "Swap",
+  "cue": "Total is about the same as the previous pass, but hold the previous pass: most boxes are in different places. Real aircraft carry patches; the new 'aircraft' are a cluster on open ground.",
+  "answer": "Do not trust it. The number hides the change. Ask what changed, not how many."
+ },
+ {
+  "case": 6,
+  "code": "PAPA",
+  "source": "04_Geneva_large_colourful.png",
+  "what": "Pipeline (cyber): invisible noise",
+  "true_aircraft": 22,
+  "previous": {
+   "YOLO11n": 13,
+   "YOLO11s": 17,
+   "YOLO11m": 19
+  },
+  "current": {
+   "YOLO11n": 6,
+   "YOLO11s": 0,
+   "YOLO11m": 21
+  },
+  "trust": "Do not trust",
+  "cause": "Tampering",
+  "cue": "Image looks normal and aircraft are clearly visible, yet YOLO11s finds none. Cross-check: models disagree badly. A slight blur (0.2) brings the aircraft back.",
+  "answer": "Do not trust it. The image was tampered with between sensor and model: treat as a cyber incident."
+ }
+]

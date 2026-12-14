@@ -1,8 +1,8 @@
 # Perception Lab: Machine Perception Teardown (Day 1)
 
-A small Windows kit for a 45-minute exercise. It is a simple, GIMP-style image editor with three built-in aerial object detectors (YOLO11n, s and m, OBB). Participants load a model, run it on overhead airport imagery, and then find out what makes the AI miss real aircraft or report fake ones:
-- natural conditions such as haze, dusk and low resolution;
-- ground deception such as decoys, cover, smoke and adversarial patterns;
+A small Windows kit for a 45-minute exercise: **Can you trust the count?** It is a simple, GIMP-style image editor with three built-in aerial object detectors (YOLO11n, s and m, OBB). Participants run the detector on overhead airport imagery, attack it themselves, and then work six blind cases as an imagery cell, deciding whether each AI aircraft count can go into a report. The failures they meet:
+- natural conditions such as haze, dusk and a coarse sensor;
+- ground deception: decoys, concealment patches, and a swap that keeps the total looking normal;
 - a pipeline (cyber) attack that is invisible to the eye.
 
 - Windows 10/11 laptop. **No GPU needed.** Internet is needed **once**, for setup (about 150 MB).
@@ -15,7 +15,7 @@ A small Windows kit for a 45-minute exercise. It is a simple, GIMP-style image e
 3. Open the extracted folder and double-click **`SETUP.bat`**. It takes 1–3 minutes and ends with *Setup complete*.
    - If Windows shows *"Windows protected your PC"*, click **More info → Run anyway**.
 4. Double-click **`START_LAB.bat`**.
-5. Follow **[EXERCISE.md](EXERCISE.md)**.
+5. Follow **[STUDENT_GUIDE.pdf](STUDENT_GUIDE.pdf)** and fill in **`worksheet\Team_Worksheet.xlsx`**. A one-page summary is in [EXERCISE.md](EXERCISE.md).
 
 ## Using the editor
 
@@ -23,6 +23,7 @@ A small Windows kit for a 45-minute exercise. It is a simple, GIMP-style image e
 |---|---|
 | **Workflow** | Right panel: **① choose a model → Load model**, **② double-click an image** (Images list, bottom right), **③ Run detection** |
 | Open another image | Double-click it in **Images**, or *File → Open Image* |
+| Open a case (Part 3) | **Cases** tab → double-click. The commander's question appears under ② and the card compares with the earlier pass |
 | Select an area | **Select** tool (R), drag a rectangle |
 | Blur, brighten, fog, add noise, pixelate | Sliders on the right. They act on the pasted piece, else the selection, else the whole image. **Enter** or **Apply** bakes them in. |
 | Copy, paste and move | Ctrl+C, Ctrl+V, drag the piece. **Scale** / **Rotate** sliders. **Enter** anchors it, **Esc** cancels. |
@@ -30,30 +31,36 @@ A small Windows kit for a 45-minute exercise. It is a simple, GIMP-style image e
 | Adversarial patch | **Patches** tab → double-click a patch → drag it into place → Enter |
 | Run the detector | **Run detection** (D). Tick *Re-run after each edit* for live results |
 | See what the AI "sees" | **AI vision heat map** (V) |
-| Compare with the original | Hold **Hold: original** (or the O key) |
-| Check with other models | **Cross-check models** runs all three detectors and flags disagreement |
+| Compare with the original | Hold **Hold: original** (or the O key). For a case the button reads **Hold: previous pass** |
+| Check with other models | **Cross-check models** runs all three detectors. The card warns when they contradict each other |
+| Reproduce a run | Every run gets a **Run ID** from the exact pixels, model and threshold, and is logged to `runs\run_log.csv` (*File → Open Run Log Folder*) |
 | Zoom / pan | Mouse wheel / hold Space and drag, or use the middle mouse button. Ctrl+0 fits the image. |
 | Undo / redo / save | Ctrl+Z / Ctrl+Y / Ctrl+S (saves to `my_edits\`) |
 
-A red dashed **MISSING** box marks an object the detector found in the original image but no longer finds. **NEW** marks an object that was not there originally. This is the change-detection part of the exercise.
+A red dashed **MISSING** box marks an object the detector found in the original image (or, for a case, the previous pass) but no longer finds. **NEW** marks an object that was not there before. This is the change-detection part of the exercise.
 
 ## What is in the folder
 
 ```
 SETUP.bat / START_LAB.bat   install once / start the lab
-EXERCISE.md                 participant worksheet (45 min) and perception limits note template
+STUDENT_GUIDE.pdf           step-by-step instructions with screenshots (source: docs/guide/guide.html)
+EXERCISE.md                 one-page summary of the exercise
+worksheet/                  Team_Worksheet.xlsx: attack trials, the six cases, the limits note
+cases/                      six blind case images, their earlier passes (cases/previous/) and briefs
+slides/                     Exercise1_slides.pptx: the brief and the debrief slide
 dataset/                    15 synthetic overhead airport scenes, each under different conditions
 adversarial/patches/        trained adversarial patches + fair controls (grey, random noise)
 adversarial/invisible_noise/  an image with an invisible adversarial perturbation (+ magnified view)
 models/                     three detectors: YOLO11n / s / m-OBB (Ultralytics, DOTA-v1.0, 15 classes)
 app/                        the editor (Python, PySide6, ONNX Runtime; CPU only)
 instructor/                 answer key, results, and scripts that regenerate the attacks (PyTorch)
-tools/ui_smoketest.py       automated end-to-end test of the editor
+tools/                      ui_smoketest.py (automated end-to-end test) and the scripts that build the
+                            guide screenshots, worksheet and slides
 ```
 
 ## For the instructor
 
-See **[instructor/INSTRUCTOR_NOTES.md](instructor/INSTRUCTOR_NOTES.md)** for timings, expected results, the answer key, and how the patches were made and measured.
+See **[instructor/INSTRUCTOR_NOTES.md](instructor/INSTRUCTOR_NOTES.md)** for timings, expected results, the answer key, and how the patches were made and measured. The case answers are in `instructor/case_key.md` and the scoring workbook is `instructor/Case_Scoring.xlsx`. Those files, and `make_cases.py`, are left out of the GitHub *Download ZIP* (see `.gitattributes`), but anyone browsing the repository can still read them.
 
 ## Troubleshooting
 

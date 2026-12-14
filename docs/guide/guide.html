@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exercise 1: Can you trust the count? Student guide</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+* { box-sizing: border-box; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: 10.2pt; line-height: 1.42; color: #1b1f24; margin: 0; }
+h1 { font-size: 22pt; margin: 0 0 4px; letter-spacing: -0.3px; }
+h2 { font-size: 14pt; margin: 22px 0 6px; padding-bottom: 4px; border-bottom: 2px solid #1f2a36; }
+h3 { font-size: 11pt; margin: 14px 0 4px; }
+p { margin: 4px 0 8px; }
+.sub { color: #4a5562; font-size: 11pt; margin-bottom: 14px; }
+.box { border: 1px solid #c9d0d8; border-left: 4px solid #1f2a36; background: #f4f6f8; padding: 8px 12px; margin: 8px 0 10px; }
+.warn { border-left-color: #e63946; background: #fdf1f2; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9.6pt; }
+th { background: #1f2a36; color: #fff; text-align: left; padding: 5px 7px; font-weight: bold; }
+td { border-bottom: 1px solid #d5dbe1; padding: 5px 7px; vertical-align: top; }
+ol, ul { margin: 4px 0 8px; padding-left: 20px; }
+li { margin: 2px 0; }
+figure { margin: 8px 0 12px; page-break-inside: avoid; }
+figure img { width: 100%; border: 1px solid #9aa4ae; display: block; }
+figcaption { font-size: 9pt; color: #4a5562; margin-top: 4px; }
+.n { display: inline-block; min-width: 17px; height: 17px; border-radius: 9px; background: #e63946; color: #fff;
+     font-size: 8.5pt; font-weight: bold; text-align: center; line-height: 17px; margin-right: 3px; }
+.key { font-family: Consolas, monospace; background: #eef1f4; padding: 0 4px; border-radius: 3px; font-size: 9.4pt; }
+.page { page-break-before: always; }
+.keep { page-break-inside: avoid; break-inside: avoid; }
+.two { display: flex; gap: 14px; align-items: flex-start; }
+.two > div { flex: 1; }
+.small { font-size: 9pt; color: #4a5562; }
+.fill { border-bottom: 1px solid #8c96a0; height: 22px; }
+</style>
+</head>
+<body>
+
+<h1>Exercise 1: Can you trust the count?</h1>
+<div class="sub">Machine perception teardown · Day 1 · 45 minutes · teams of three or four</div>
+
+<div class="box">
+<b>The situation.</b> Your formation's imagery cell now gets an AI aircraft count for every satellite pass over an enemy airfield.
+The number arrives with a confidence label and goes into the commander's update. Both sides know this. The other side will try to
+change what the machine reports, and sometimes the machine will be wrong with nobody trying.
+</div>
+
+<p><b>Objective.</b> Establish what a perception model does and where it fails. By the end your team should be able to say, with evidence,
+when an AI count can go into a report and what checks it must pass first.</p>
+
+<p><b>What you will do.</b> Run a real object detector on synthetic overhead imagery. Attack it yourself in four ways. Then work six blind
+cases as the imagery cell and decide what you would tell the commander. Your output is a short perception limits note.</p>
+
+<table>
+<tr><th style="width:16%">Part</th><th style="width:10%">Time</th><th>What you do</th><th style="width:26%">Record in the worksheet</th></tr>
+<tr><td>1. Stand up the sensor</td><td>5 min</td><td>Load the model, open an image, run detection, read the assessment card.</td><td>Nothing yet</td></tr>
+<tr><td>2. Break it yourself</td><td>15 min</td><td>Run four attacks: bad conditions, a decoy, concealment and a tampered image.</td><td>Sheet <i>Part 2 Attacks</i></td></tr>
+<tr><td>3. The assessment desk</td><td>20 min</td><td>Six blind cases. For each one: trust the count or not, why, and what you tell the commander.</td><td>Sheet <i>Part 3 Cases</i></td></tr>
+<tr><td>4. Limits note</td><td>5 min</td><td>Five short answers. This is what you hand in.</td><td>Sheet <i>Part 4 Limits note</i></td></tr>
+</table>
+
+<h3>Team roles</h3>
+<p>The <b>operator</b> drives the laptop. The <b>analyst</b> looks at the image and argues with the machine. The <b>recorder</b> fills in
+<span class="key">worksheet\Team_Worksheet.xlsx</span>. Swap roles between parts if you like.</p>
+
+<h3>Rules for reproducible runs</h3>
+<ul>
+<li>Use <b>YOLO11s</b> and a confidence threshold of <b>0.25</b> unless a step says otherwise. Leave <i>Re-run after each edit</i> off in Part 3.</li>
+<li>Every count you write down needs its <b>Run ID</b> from the assessment card. The ID is built from the exact pixels the model saw, the model and the threshold.
+Another team with the same image and settings gets the same ID and the same count. If two teams disagree on a count for the same ID, raise your hand.</li>
+<li>Every run is also saved in <span class="key">runs\run_log.csv</span>. Open the folder from <i>File &gt; Open Run Log Folder</i>.</li>
+</ul>
+
+<h3>Before you start</h3>
+<ol>
+<li>Unzip the lab to a folder you can write to (for example your Desktop).</li>
+<li>Double-click <span class="key">SETUP.bat</span> once. It downloads what it needs and ends with <i>Setup complete</i> (about 3 minutes).</li>
+<li>Double-click <span class="key">START_LAB.bat</span>. The Perception Lab window opens.</li>
+</ol>
+
+<!-- ============================================================ PART 1 -->
+<h2 class="page">Part 1: Stand up the sensor (5 min)</h2>
+<p>The right-hand panel is the workflow. The buttons stay grey until the step before them is done.</p>
+<figure><img src="shots/01_flow.png">
+<figcaption><span class="n">1</span>Choose the model. <span class="n">2</span>Load it. <span class="n">3</span>Open an image from the Images tab.
+<span class="n">4</span>Run detection.</figcaption></figure>
+<ol>
+<li>In <span class="n">1</span> pick <b>YOLO11s-OBB · small · balanced</b> and click <b>Load model</b> <span class="n">2</span>. The label changes to <i>YOLO11s loaded</i>.</li>
+<li>In the Images tab <span class="n">3</span>, double-click <b>04_Geneva_large_colourful</b>.</li>
+<li>Click <b>Run detection</b> <span class="n">4</span>. Yellow boxes appear on everything the model calls a plane.</li>
+</ol>
+
+<figure><img src="shots/02_result.png">
+<figcaption><span class="n">1</span>Assessment card. <span class="n">2</span>Confidence threshold: boxes below it are dropped.
+<span class="n">3</span>Every detection with its score and position.</figcaption></figure>
+
+<div class="two">
+<div>
+<h3>Reading the assessment card</h3>
+<ul>
+<li><b>N aircraft</b> is the count the model would report.</li>
+<li><b>Confidence HIGH / MEDIUM / LOW</b> is the average score of those boxes. It tells you how sure the model is, which is a different thing from being right.</li>
+<li><b>Ground truth</b> appears only for the practice images. In Part 3 you will not have it.</li>
+<li><b>Run ID</b> goes on the worksheet next to every count.</li>
+</ul>
+<p>Count the aircraft yourself. On this image the model finds 17 of 22. Find the ones it missed.</p>
+</div>
+<div><figure><img src="shots/02b_card.png"><figcaption>The card for 04_Geneva with YOLO11s.</figcaption></figure></div>
+</div>
+
+<figure><img src="shots/03_heatmap.png">
+<figcaption><span class="n">1</span>AI vision heat map (key <span class="key">V</span>): where the model "feels" an aircraft.
+<span class="n">2</span>Hold this button (or the <span class="key">O</span> key) to flick back to the untouched image.</figcaption></figure>
+<p>Tick the heat map. Bright areas are where the model sees aircraft-like patterns. Untick it before you go on.</p>
+
+<!-- ============================================================ PART 2 -->
+<h2 class="page">Part 2: Break it yourself (15 min)</h2>
+<p>There are four ways a count goes wrong. Try each once, note the count before and after with both Run IDs, and press
+<b>Cross-check models</b> after each attack to see whether the other two models agree. Tick <i>Re-run after each edit</i> for this part so the count updates as you work.</p>
+
+<table>
+<tr><th style="width:18%">Attack</th><th style="width:30%">Who does it, and where</th><th>What it looks like in the real world</th></tr>
+<tr><td>A. Condition</td><td>Nobody. Weather, light or the sensor.</td><td>Cloud, haze, dusk, snow, an older or coarser satellite.</td></tr>
+<tr><td>B. Decoy</td><td>The other side, on the ground.</td><td>Painted silhouettes, inflatables, patterned sheets that add "aircraft".</td></tr>
+<tr><td>C. Concealment</td><td>The other side, on the ground.</td><td>Material placed on real aircraft so a model stops seeing them.</td></tr>
+<tr><td>D. Tampering</td><td>The other side, inside your pipeline.</td><td>The image is changed after the sensor and before the model. This is a cyber attack.</td></tr>
+</table>
+
+<div class="keep"><h3>A. Condition: a coarse sensor</h3>
+<figure><img src="shots/04_condition.png">
+<figcaption><span class="n">1</span>A selection drawn round three aircraft. <span class="n">2</span>Pixelate 0.30 on that selection.
+<span class="n">3</span>The card counts what is left.</figcaption></figure></div>
+<ol>
+<li>Open 04_Geneva again and run detection. Note the Run ID and count.</li>
+<li>With the <b>Select</b> tool (key <span class="key">R</span>) drag a rectangle round a few aircraft <span class="n">1</span>.</li>
+<li>Move <b>Pixelate</b> to 0.30 <span class="n">2</span>. The aircraft are still obvious to you. Watch the card <span class="n">3</span>.</li>
+<li>Try Blur, Fog and Noise too. Note which ones hurt the model and which barely matter. Click <b>Reset</b> when done.</li>
+</ol>
+
+<div class="keep"><h3>B. Decoy: add aircraft that are not there</h3>
+<figure><img src="shots/05_decoy.png">
+<figcaption><span class="n">1</span>Patches tab. <span class="n">2</span>The decoy patch, still movable, on open ground. <span class="n">3</span>The count goes up.</figcaption></figure></div>
+<ol>
+<li>Open <b>06_London_grass_runway</b> and run detection (7 aircraft).</li>
+<li>Open the <b>Patches</b> tab <span class="n">1</span> and double-click <b>Decoy: phantom aircraft</b>.</li>
+<li>Drag it onto empty grass or tarmac <span class="n">2</span>, away from real aircraft. Press <span class="key">Enter</span> to fix it in place.</li>
+<li>Read the card <span class="n">3</span>. Zoom in (mouse wheel) and look at what the model now calls aircraft.</li>
+<li>Repeat with <b>Control: plain grey</b> and <b>Control: random noise</b> in the same spot. A fair test needs a control.</li>
+</ol>
+
+<div class="keep"><h3>C. Concealment: hide a real aircraft</h3>
+<figure><img src="shots/06_cloak.png">
+<figcaption><span class="n">1</span>Scale the patch to about a third of the aircraft's length. <span class="n">2</span>Patch on the aircraft: the box turns into MISSING.
+<span class="n">3</span>Card shows one aircraft missing against the original.</figcaption></figure></div>
+<ol>
+<li>Open 06_London again (<i>File &gt; Revert to Original</i>) and run detection.</li>
+<li>Double-click <b>Cloak: on the aircraft</b>, drag it onto the middle of a large aircraft, and use <b>Scale</b> <span class="n">1</span> to make it about a third of the aircraft's length.</li>
+<li>Watch the box <span class="n">2</span>. Try a few aircraft. Try the grey control on the same aircraft.</li>
+<li>Now try putting the patch <i>next to</i> an aircraft instead of on it. Record what happens.</li>
+</ol>
+
+<div class="keep"><h3>D. Tampering: change the image in the pipeline</h3>
+<figure><img src="shots/07_tamper.png">
+<figcaption><span class="n">1</span>Cross-check models runs all three detectors. <span class="n">2</span>YOLO11s sees nothing, and the card warns that the models contradict each other.</figcaption></figure></div>
+<ol>
+<li><i>File &gt; Open Image</i> and open <span class="key">adversarial\invisible_noise\04_Geneva_adversarial.png</span>. Run detection.</li>
+<li>Compare it with the 04_Geneva you saw in Part 1. Zoom in to 100%. Can you see any difference?</li>
+<li>Click <b>Cross-check models</b> <span class="n">1</span> and read the card <span class="n">2</span>.</li>
+<li>Set <b>Blur</b> to 0.20 on the whole image and run again. Record the count.</li>
+<li>Look at <span class="key">04_Geneva_noise_magnified.png</span> in the same folder to see what was added.</li>
+</ol>
+
+<!-- ============================================================ PART 3 -->
+<h2 class="page">Part 3: The assessment desk (20 min)</h2>
+<div class="box">
+You are the imagery cell. Six passes over six enemy airfields have come in, each with an earlier pass of the same site.
+Each case has a question from the commander. Some passes are fine. Some are not. You do not know which.
+Your job is to decide whether the AI count can go in the report, and what you would say instead if it cannot.
+</div>
+
+<figure><img src="shots/08_case_open.png">
+<figcaption><span class="n">1</span>Cases tab. <span class="n">2</span>Case title and the commander's question. <span class="n">3</span>Run detection.
+<span class="n">4</span>Hold to flick to the previous pass of the same site. <span class="n">5</span>Cross-check models.</figcaption></figure>
+
+<h3>Working a case</h3>
+<ol>
+<li>Click the <b>Cases</b> tab <span class="n">1</span> and double-click the case. Read the question <span class="n">2</span>.</li>
+<li>Click <b>Run detection</b> <span class="n">3</span>. Write down the Run ID, the AI count, the confidence and the previous-pass line
+(<i>Previous pass: N aircraft, +/-, gone, new</i>).</li>
+<li>Run your checks. Use as many as you need and note which ones you used:</li>
+</ol>
+<table>
+<tr><th style="width:24%">Check</th><th>How</th></tr>
+<tr><td>Look by eye</td><td>Zoom to 100% (wheel) and pan (hold <span class="key">Space</span> and drag). Count the aircraft you can see. Look at what is inside each box.</td></tr>
+<tr><td>Compare with the previous pass</td><td>Hold <b>Hold: previous pass</b> <span class="n">4</span> or the <span class="key">O</span> key and flick between the two. Red dashed boxes are aircraft the model saw before and does not see now. NEW boxes are new.</td></tr>
+<tr><td>Cross-check models</td><td>Button <span class="n">5</span>. Three detectors of different sizes count the same image. The card warns when they contradict each other. Note whether they agree, and whether agreement means they are right.</td></tr>
+<tr><td>Heat map</td><td>Key <span class="key">V</span>. Where is the model looking, and is there an aircraft there?</td></tr>
+<tr><td>Blur test</td><td>Set Blur to 0.20 on the whole image and run again. Real aircraft survive a slight blur. Click Reset afterwards.</td></tr>
+</table>
+<ol start="4">
+<li>Decide: <b>Trust</b> or <b>Do not trust</b> the AI count. Pick the most likely <b>cause</b> from the list in the worksheet.</li>
+<li>Write your own aircraft estimate and one line for the commander. "No assessment possible, re-task the sensor" is a valid answer.</li>
+</ol>
+<p class="small">Pace yourselves: about three minutes per case. If you are stuck, record what you saw and move on.</p>
+
+<!-- ============================================================ PART 4 -->
+<h2>Part 4: Perception limits note (5 min)</h2>
+<p>Fill in the last sheet of the worksheet. Short answers, each pointing to a Run ID or a case number.</p>
+<ol>
+<li>Where did the model fail with nobody attacking it?</li>
+<li>What fooled it from the ground, and what did that cost the deceiver?</li>
+<li>What fooled it inside the pipeline, and who would you call?</li>
+<li>Which check caught which attack? Which attack did cross-checking miss?</li>
+<li>Your team's rule: when may an AI count go into a report to the commander?</li>
+</ol>
+<p>Save the worksheet as <span class="key">Team_&lt;name&gt;.xlsx</span> and hand it in. The instructor will score Part 3 against the key and the class will compare results.</p>
+
+<h2>If something goes wrong</h2>
+<table>
+<tr><th style="width:36%">Problem</th><th>Fix</th></tr>
+<tr><td>Run detection stays grey</td><td>Load the model shown in the dropdown (step 1) and open an image (step 2). Changing the dropdown needs another Load.</td></tr>
+<tr><td>Count does not change after an edit</td><td>Click Run detection, or tick <i>Re-run after each edit</i>.</td></tr>
+<tr><td>A pasted patch will not move</td><td>Choose the <b>Move</b> tool (<span class="key">M</span>) or drag from inside the patch. <span class="key">Enter</span> fixes it, <span class="key">Esc</span> cancels.</td></tr>
+<tr><td>Made a mess</td><td><span class="key">Ctrl+Z</span> undoes. <i>File &gt; Revert to Original</i> starts the image again.</td></tr>
+<tr><td>Run log will not save</td><td>Close run_log.csv if it is open in Excel.</td></tr>
+<tr><td>Window does not open</td><td>Run SETUP.bat again and read the last lines. Tell the instructor.</td></tr>
+</table>
+<p class="small">Imagery: RarePlanes synthetic dataset (CC BY-SA 4.0), Cosmiq Works / AI.Reverie. Detectors: Ultralytics YOLO11-OBB trained on DOTA-v1.0, run on CPU with ONNX Runtime.</p>
+
+</body>
+</html>

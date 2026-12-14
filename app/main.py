@@ -5,6 +5,8 @@ Workflow: (1) choose and load a detection model, (2) open an image,
 """
 from __future__ import annotations
 
+import csv
+import hashlib
 import json
 import os
 import sys
@@ -13,8 +15,8 @@ import traceback
 
 import numpy as np
 from PIL import Image
-from PySide6.QtCore import QObject, QPointF, QRectF, QSize, Qt, QThread, QTimer, Signal
-from PySide6.QtGui import (QAction, QColor, QFont, QIcon, QImage, QKeySequence, QPainter, QPen, QPixmap,
+from PySide6.QtCore import QObject, QPointF, QRectF, QSize, Qt, QThread, QTimer, QUrl, Signal
+from PySide6.QtGui import (QAction, QColor, QDesktopServices, QFont, QIcon, QImage, QKeySequence, QPainter, QPen, QPixmap,
                            QPolygonF)
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, QDockWidget, QFileDialog,
                                QFrame, QGridLayout, QHBoxLayout, QLabel, QListWidget, QListWidgetItem,
@@ -30,6 +32,11 @@ from detector import Detector  # noqa: E402
 
 DATASET_DIR = os.path.join(ROOT, "dataset")
 PATCH_DIR = os.path.join(ROOT, "adversarial", "patches")
+CASE_DIR = os.path.join(ROOT, "cases")
+RUN_DIR = os.path.join(ROOT, "runs")
+RUN_LOG = os.path.join(RUN_DIR, "run_log.csv")
+RUN_FIELDS = ["time", "kind", "run_id", "image", "image_sha", "edited", "model", "threshold",
+              "aircraft", "other_objects", "mean_score", "crosscheck"]
 MODEL_DIR = os.path.join(ROOT, "models")
 SAVE_DIR = os.path.join(ROOT, "my_edits")
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp")
@@ -490,6 +497,15 @@ class Editor(QMainWindow):
         self.has_run = False
         self.seed = 0
         self.loaded_model = None  # file name
+        self.prev_pass = False  # True when a case is open: the reference is the earlier pass, not the original
+        self.run_meta = {}  # rev -> (image sha, edited, threshold) of the image sent to the model
+        self.last_run = None  # dict describing the last completed run (for the card and the log)
+        self.cases = {}
+        try:
+            with open(os.path.join(CASE_DIR, "cases.json"), encoding="utf8") as f:
+                self.cases = json.load(f)
+        except Exception:
+            pass
         self._composite_cache = None
         self.truth = {}
         try:
@@ -535,6 +551,8 @@ class Editor(QMainWindow):
         m.addSeparator()
         act(m, "&Save As...", self.save_as, "Ctrl+S")
         act(m, "&Revert to Original", self.revert)
+        m.addSeparator()
+        act(m, "Open Run &Log Folder", self.open_run_log)
         m.addSeparator()
         act(m, "&Quit", self.close, "Ctrl+Q")
 
@@ -752,8 +770,14 @@ class Editor(QMainWindow):
         for lst in (self.img_list, self.patch_list):
             lst.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
             lst.setTextElideMode(Qt.ElideRight)
+        self.case_list = QListWidget()
+        self.case_list.setIconSize(QSize(72, 40))
+        self.case_list.itemActivated.connect(lambda it: self.open_path(it.data(Qt.UserRole)))
+        self.case_list.setToolTip("Double-click to open a case (Part 3)")
+        self.case_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.tabs.addTab(self.img_list, "Images")
         self.tabs.addTab(self.patch_list, "Patches")
+        self.tabs.addTab(self.case_list, "Cases")
 
         split = QSplitter(Qt.Vertical)
         split.addWidget(top)
@@ -810,6 +834,15 @@ class Editor(QMainWindow):
                 it.setData(Qt.UserRole, p)
                 it.setIcon(self._thumb(p, 40, 40))
                 self.patch_list.addItem(it)
+
+        self.case_list.clear()
+        for f in sorted(self.cases):
+            p = os.path.join(CASE_DIR, f)
+            if os.path.exists(p):
+                it = QListWidgetItem(self.cases[f]["title"])
+                it.setData(Qt.UserRole, p)
+                it.setIcon(self._thumb(p, 72, 40))
+                self.case_list.addItem(it)
 
     @staticmethod
     def _thumb(path, w, h):
@@ -881,6 +914,7 @@ class Editor(QMainWindow):
         self.dets, self.missing, self.new, self.heat, self.cross = [], [], [], None, None
         self.orig_all = None
         self.has_run = False
+        self.last_run = None
         self.det_list.clear()
         self.canvas.heat_qimg = None
         self.canvas.update()
@@ -1044,6 +1078,17 @@ class Editor(QMainWindow):
         self.path = p
         self.base = img
         self.original = img.copy()
+        self.prev_pass = False
+        prev = os.path.join(os.path.dirname(p), "previous", os.path.basename(p))
+        if os.path.exists(prev):
+            try:
+                pimg = load_rgb(prev)
+                if pimg.shape == img.shape:
+                    self.original = pimg
+                    self.prev_pass = True
+            except Exception:
+                pass
+        self.b_orig.setText("Hold: previous pass" if self.prev_pass else "Hold: original")
         self.canvas.orig_qimg = to_qimage(self.original)
         self.sel = None
         self.floating = None
@@ -1055,8 +1100,12 @@ class Editor(QMainWindow):
         name = os.path.basename(p)
         self.setWindowTitle(f"Perception Lab — {name}  ({img.shape[1]}×{img.shape[0]})")
         t = self.truth.get(name)
-        self.image_state.setText(f"<b>{os.path.splitext(name)[0]}</b>" +
-                                 (f"<br><span style='color:#a8a8a8'>{t['condition']}</span>" if t else ""))
+        c = self.cases.get(name) if self.prev_pass else None
+        if c:
+            self.image_state.setText(f"<b>{c['title']}</b><br><span style='color:#a8a8a8'>{c['brief']}</span>")
+        else:
+            self.image_state.setText(f"<b>{os.path.splitext(name)[0]}</b>" +
+                                     (f"<br><span style='color:#a8a8a8'>{t['condition']}</span>" if t else ""))
         self.refresh(refit=True)
         self.update_flow()
         if self.loaded_model is None:
@@ -1310,7 +1359,12 @@ class Editor(QMainWindow):
             # reference run on the untouched original, for change detection
             self.request_detect.emit(-self.rev, self.original.copy(), 0.05, False)
         self.msg(f"Running {self.model_short()} …")
-        self.request_detect.emit(self.rev, self.composite().copy(), self.conf_s.value(), self.show_heat)
+        img = self.composite().copy()
+        conf = round(self.conf_s.value(), 2)
+        self.run_meta[self.rev] = (hashlib.sha256(img.tobytes()).hexdigest()[:12],
+                                   self.modified or not imageops.is_identity(self.adj) or self.floating is not None,
+                                   conf)
+        self.request_detect.emit(self.rev, img, conf, self.show_heat)
 
     def on_det_done(self, rev, dets, heat, secs):
         if rev < 0:  # reference run on the original
@@ -1330,6 +1384,7 @@ class Editor(QMainWindow):
             return
         self.has_run = True
         self.dets = dets
+        self.record_run(rev, dets)
         self.heat = heat
         self.canvas.heat_qimg = to_qimage(heat_to_rgba(heat)) if heat is not None else None
         self.cross = None
@@ -1346,7 +1401,7 @@ class Editor(QMainWindow):
 
     def compare_with_original(self):
         self.missing, self.new = [], []
-        if self.orig_all is None or not self.modified:
+        if self.orig_all is None or not (self.modified or self.prev_pass):
             return
         ref = self.orig_dets_now()
 
@@ -1356,6 +1411,36 @@ class Editor(QMainWindow):
 
         self.missing = [d for d in ref if not match(d, self.dets)]
         self.new = [d for d in self.dets if not match(d, self.orig_all)]
+
+    def record_run(self, rev, dets):
+        """Give the run a reproducible ID and append it to runs/run_log.csv."""
+        sha, edited, conf = self.run_meta.pop(rev, ("?", self.modified, round(self.conf_s.value(), 2)))
+        model = self.model_short()
+        rid = hashlib.sha256(f"{sha}|{model}|{conf:.2f}".encode()).hexdigest()[:8].upper()
+        planes = [d for d in dets if d.label == "plane"]
+        self.last_run = {
+            "time": time.strftime("%Y-%m-%d %H:%M:%S"), "kind": "detection", "run_id": f"{rid[:4]}-{rid[4:]}",
+            "image": os.path.basename(self.path or ""), "image_sha": sha, "edited": "yes" if edited else "no",
+            "model": model, "threshold": f"{conf:.2f}", "aircraft": len(planes),
+            "other_objects": len(dets) - len(planes),
+            "mean_score": f"{np.mean([d.score for d in planes]):.2f}" if planes else "", "crosscheck": ""}
+        self.write_log(self.last_run)
+
+    def write_log(self, row):
+        try:
+            os.makedirs(RUN_DIR, exist_ok=True)
+            new = not os.path.exists(RUN_LOG)
+            with open(RUN_LOG, "a", newline="", encoding="utf8") as f:
+                w = csv.DictWriter(f, fieldnames=RUN_FIELDS)
+                if new:
+                    w.writeheader()
+                w.writerow(row)
+        except Exception as e:  # e.g. the file is open in Excel
+            self.msg(f"Could not write the run log ({e}). Close run_log.csv if it is open.")
+
+    def open_run_log(self):
+        os.makedirs(RUN_DIR, exist_ok=True)
+        QDesktopServices.openUrl(QUrl.fromLocalFile(RUN_DIR))
 
     def crosscheck(self):
         if not (self.ready_to_run() and self.has_run):
@@ -1367,6 +1452,10 @@ class Editor(QMainWindow):
 
     def on_crosscheck(self, counts):
         self.cross = counts
+        if self.last_run:
+            row = dict(self.last_run, kind="crosscheck", time=time.strftime("%Y-%m-%d %H:%M:%S"),
+                       crosscheck=" ".join(f"{k}={v}" for k, v in counts.items()))
+            self.write_log(row)
         self.b_cross.setText("Cross-check models")
         self.b_cross.setEnabled(True)
         self.msg("Cross-check: " + "   ".join(f"{k}: {v}" for k, v in counts.items()))
@@ -1378,7 +1467,8 @@ class Editor(QMainWindow):
             return
         name = os.path.basename(self.path or "")
         t = self.truth.get(name)
-        site = (t["site"] + " airfield (synthetic)") if t else os.path.splitext(name)[0]
+        c = self.cases.get(name) if self.prev_pass else None
+        site = c["title"] if c else (t["site"] + " airfield (synthetic)") if t else os.path.splitext(name)[0]
         if not self.has_run or stale:
             note = "Image changed: run detection again." if stale else "Click <b>Run detection</b>."
             self.report.setText(f"<b>Site:</b> {site}<br><b>Model:</b> {self.model_short()}<br><br>"
@@ -1394,7 +1484,13 @@ class Editor(QMainWindow):
         if others:
             lines.append(f"Other objects: {others}")
         ref = [d for d in self.orig_dets_now() if d.label == "plane"]
-        if self.modified and self.orig_all is not None:
+        if self.prev_pass and self.orig_all is not None:
+            delta = len(planes) - len(ref)
+            col = "#ff6b6b" if (self.missing or self.new or delta) else "#9a9a9a"
+            lines.append(f"<span style='color:{col}'>Previous pass: {len(ref)} aircraft "
+                         f"({delta:+d}; {sum(d.label == 'plane' for d in self.missing)} gone, "
+                         f"{sum(d.label == 'plane' for d in self.new)} new)</span>")
+        elif self.modified and self.orig_all is not None:
             delta = len(planes) - len(ref)
             col = "#ff6b6b" if delta else "#9a9a9a"
             lines.append(f"<span style='color:{col}'>Original image: {len(ref)} aircraft found "
@@ -1406,9 +1502,16 @@ class Editor(QMainWindow):
             for k, v in self.cross.items():
                 style = "font-weight:bold;color:#fff" if k == self.model_short() else "color:#cfcfcf"
                 parts.append(f"<span style='{style}'>{k}: {v}</span>")
-            spread = max(self.cross.values()) - min(self.cross.values())
-            warn = " <span style='color:#ff6b6b'>⚠ models disagree</span>" if spread >= 2 else ""
+            hi, lo = max(self.cross.values()), min(self.cross.values())
+            if hi - lo >= 4 and hi >= 2 * max(lo, 1):  # one model sees more than double another
+                warn = "<br><span style='color:#ff6b6b'>⚠ models contradict each other</span>"
+            else:
+                warn = "<br><span style='color:#9a9a9a'>models broadly agree (agreement is not proof)</span>"
             lines.append("Cross-check: " + " · ".join(parts) + warn)
+        if self.last_run:
+            lines.append(f"<span style='color:#8a8a8a'>Run ID <b style='color:#cfcfcf'>{self.last_run['run_id']}</b>"
+                         f" · threshold {self.last_run['threshold']}"
+                         f"{' · edited image' if self.last_run['edited'] == 'yes' else ''}</span>")
         self.report.setText("<br>".join(lines))
 
     def on_det_failed(self, text):

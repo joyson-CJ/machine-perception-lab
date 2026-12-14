@@ -6,3 +6,4 @@ error_log.txt
 *.pyc
 instructor/*.pt
 instructor/work/
+runs/

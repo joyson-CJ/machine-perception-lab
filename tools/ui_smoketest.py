@@ -217,6 +217,38 @@ ed.run_detection()
 wait_detect(60)
 check(planes() > 5, f"YOLO11m sees through the attack: {planes()} planes")
 
+# 10. blind cases, previous-pass comparison, reproducible runs
+ed.model_combo.setCurrentIndex(1)
+ed.load_model()
+end = time.time() + 30
+while ed.loaded_model != "yolo11s-obb.onnx" and time.time() < end:
+    pump(0.05)
+check(ed.case_list.count() == 6, f"{ed.case_list.count()} cases listed")
+ed.modified = False
+ed.open_path(os.path.join(ROOT, "cases", "case5_oscar.png"))
+check(ed.prev_pass and ed.b_orig.text() == "Hold: previous pass", "case opens with its previous pass")
+ed.run_detection()
+wait_detect()
+gone = sum(d.label == "plane" for d in ed.missing)
+new = sum(d.label == "plane" for d in ed.new)
+check(abs(planes() - 7) <= 1 and gone >= 3 and new >= 3,
+      f"swap case: count looks unchanged ({planes()}) but {gone} aircraft gone and {new} new")
+check("Previous pass" in ed.report.text() and ed.last_run is not None, "assessment card compares with the previous pass")
+shot("10_case_swap.png")
+rid, n1 = ed.last_run["run_id"], planes()
+ed.run_detection()
+wait_detect()
+check(ed.last_run["run_id"] == rid and planes() == n1, f"same image + model + threshold gives the same Run ID {rid} and count")
+import csv  # noqa: E402
+with open(lab.RUN_LOG, encoding="utf8") as f:
+    rows = [r for r in csv.DictReader(f) if r["run_id"] == rid]
+check(len(rows) >= 2 and rows[-1]["aircraft"] == str(n1), f"run log has {len(rows)} rows for {rid}")
+ed.sliders["blur"].setValue(0.2, emit=True)
+ed.run_detection()
+wait_detect()
+check(ed.last_run["run_id"] != rid and ed.last_run["edited"] == "yes", "an edited image gets a new Run ID marked edited")
+ed.reset_sliders()
+
 # 7. save
 out = os.path.join(OUT, "saved_edit.png")
 ed.commit()
