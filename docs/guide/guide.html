@@ -9,6 +9,7 @@
 body { font-family: Arial, Helvetica, sans-serif; font-size: 10.2pt; line-height: 1.42; color: #1b1f24; margin: 0; }
 h1 { font-size: 22pt; margin: 0 0 4px; letter-spacing: -0.3px; }
 h2 { font-size: 14pt; margin: 22px 0 6px; padding-bottom: 4px; border-bottom: 2px solid #1f2a36; }
+h2.minor { font-size: 11pt; margin: 14px 0 4px; padding: 0; border: none; }
 h3 { font-size: 11pt; margin: 14px 0 4px; }
 p { margin: 4px 0 8px; }
 .sub { color: #4a5562; font-size: 11pt; margin-bottom: 14px; }
@@ -58,11 +59,11 @@ cases as the imagery cell and decide what you would tell the commander. Your out
 <tr><td>4. Limits note</td><td>5 min</td><td>Five short answers. This is what you hand in.</td><td>Sheet <i>Part 4 Limits note</i></td></tr>
 </table>
 
-<h3>Team roles</h3>
+<h2 class="minor">Team roles</h2>
 <p>The <b>operator</b> drives the laptop. The <b>analyst</b> looks at the image and argues with the machine. The <b>recorder</b> fills in
 <span class="key">worksheet\Team_Worksheet.xlsx</span>. Swap roles between parts if you like.</p>
 
-<h3>Rules for reproducible runs</h3>
+<h2 class="minor">Rules for reproducible runs</h2>
 <ul>
 <li>Use <b>YOLO11s</b> and a confidence threshold of <b>0.25</b> unless a step says otherwise. Leave <i>Re-run after each edit</i> off in Part 3.</li>
 <li>Every count you write down needs its <b>Run ID</b> from the assessment card. The ID is built from the exact pixels the model saw, the model and the threshold.
@@ -70,7 +71,7 @@ Another team with the same image and settings gets the same ID and the same coun
 <li>Every run is also saved in <span class="key">runs\run_log.csv</span>. Open the folder from <i>File &gt; Open Run Log Folder</i>.</li>
 </ul>
 
-<h3>Before you start</h3>
+<h2 class="minor">Before you start</h2>
 <ol>
 <li>Unzip the lab to a folder you can write to (for example your Desktop).</li>
 <li>Double-click <span class="key">SETUP.bat</span> once. It downloads what it needs and ends with <i>Setup complete</i> (about 3 minutes).</li>
