@@ -1,0 +1,8 @@
+.tools/
+.venv/
+__pycache__/
+my_edits/
+error_log.txt
+*.pyc
+instructor/*.pt
+instructor/work/

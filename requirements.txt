@@ -1,0 +1,5 @@
+# Perception Lab - student requirements (CPU only, no PyTorch needed)
+PySide6-Essentials>=6.7
+onnxruntime>=1.18
+numpy>=1.26
+pillow>=10.0
