@@ -2,7 +2,7 @@
 
 Machine perception teardown · Day 1 · 45 minutes · individual exercise
 
-The full step-by-step instructions, with screenshots, are in **[STUDENT_GUIDE.pdf](STUDENT_GUIDE.pdf)**.
+The full step-by-step instructions, with screenshots, are in **[TASK_GUIDE.pdf](TASK_GUIDE.pdf)**.
 Record everything in **`worksheet\Exercise1_Worksheet.xlsx`** (save a copy under your own name).
 
 **The situation.** Every satellite pass over an enemy airfield now comes with an AI aircraft count. The number

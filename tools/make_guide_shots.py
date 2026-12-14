@@ -1,4 +1,4 @@
-"""Drive the app and save annotated screenshots for the student guide.
+"""Drive the app and save annotated screenshots for the task guide.
 
   .venv\\Scripts\\python.exe tools\\make_guide_shots.py
 

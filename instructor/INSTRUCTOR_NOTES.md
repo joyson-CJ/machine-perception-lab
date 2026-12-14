@@ -6,7 +6,7 @@
 - Check that `START_LAB.bat` opens. Load YOLO11s, open image 04 and click Run detection: it should show 17 aircraft.
 
 ## Timing (45 min)
-Show **slide 1** of `slides/Exercise1_slides.pptx` to brief (2 min). Hand out `STUDENT_GUIDE.pdf` and the worksheet.
+Show **slide 1** of `slides/Exercise1_slides.pptx` to brief (2 min). Hand out `TASK_GUIDE.pdf` and the worksheet.
 
 | Part | Min | Point to land |
 |---|---|---|

@@ -15,7 +15,7 @@ A small Windows kit for a 45-minute exercise: **Can you trust the count?** It is
 3. Open the extracted folder and double-click **`SETUP.bat`**. It takes 1–3 minutes and ends with *Setup complete*.
    - If Windows shows *"Windows protected your PC"*, click **More info → Run anyway**.
 4. Double-click **`START_LAB.bat`**.
-5. Follow **[STUDENT_GUIDE.pdf](STUDENT_GUIDE.pdf)** and fill in **`worksheet\Exercise1_Worksheet.xlsx`**. A one-page summary is in [EXERCISE.md](EXERCISE.md).
+5. Follow **[TASK_GUIDE.pdf](TASK_GUIDE.pdf)** and fill in **`worksheet\Exercise1_Worksheet.xlsx`**. A one-page summary is in [EXERCISE.md](EXERCISE.md).
 
 ## Using the editor
 
@@ -43,7 +43,7 @@ A red dashed **MISSING** box marks an object the detector found in the original 
 
 ```
 SETUP.bat / START_LAB.bat   install once / start the lab
-STUDENT_GUIDE.pdf           step-by-step instructions with screenshots (source: docs/guide/guide.html)
+TASK_GUIDE.pdf              step-by-step instructions with screenshots (source: docs/guide/guide.html)
 EXERCISE.md                 one-page summary of the exercise
 worksheet/                  Exercise1_Worksheet.xlsx: attack trials, the six cases, the limits note
 cases/                      six blind case images, their earlier passes (cases/previous/) and questions
