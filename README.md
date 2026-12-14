@@ -47,7 +47,7 @@ STUDENT_GUIDE.pdf           step-by-step instructions with screenshots (source: 
 EXERCISE.md                 one-page summary of the exercise
 worksheet/                  Team_Worksheet.xlsx: attack trials, the six cases, the limits note
 cases/                      six blind case images, their earlier passes (cases/previous/) and briefs
-slides/                     Exercise1_slides.pptx: the brief and the debrief slide
+slides/                     Exercise1_slides.pptx: the brief and the debrief slide (instructor; not in the ZIP)
 dataset/                    15 synthetic overhead airport scenes, each under different conditions
 adversarial/patches/        trained adversarial patches + fair controls (grey, random noise)
 adversarial/invisible_noise/  an image with an invisible adversarial perturbation (+ magnified view)
@@ -60,7 +60,7 @@ tools/                      ui_smoketest.py (automated end-to-end test) and the 
 
 ## For the instructor
 
-See **[instructor/INSTRUCTOR_NOTES.md](instructor/INSTRUCTOR_NOTES.md)** for timings, expected results, the answer key, and how the patches were made and measured. The case answers are in `instructor/case_key.md` and the scoring workbook is `instructor/Case_Scoring.xlsx`. Those files, and `make_cases.py`, are left out of the GitHub *Download ZIP* (see `.gitattributes`), but anyone browsing the repository can still read them.
+See **[instructor/INSTRUCTOR_NOTES.md](instructor/INSTRUCTOR_NOTES.md)** for timings, expected results, the answer key, and how the patches were made and measured. The case drill and its answers are in `instructor/CASE_DRILL_NOTES.md` and `instructor/case_key.md`; teams are scored with `instructor/Case_Scoring.xlsx`. Those files, `make_cases.py`, the slides and the slide builder are left out of the GitHub *Download ZIP* (see `.gitattributes`), but anyone browsing the repository can still read them.
 
 ## Troubleshooting
 
