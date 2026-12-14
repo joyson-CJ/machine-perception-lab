@@ -448,12 +448,13 @@ def hline():
     return f
 
 
-def scrolled(w):
+def scrolled(w, min_width):
     sa = QScrollArea()
     sa.setWidget(w)
     sa.setWidgetResizable(True)
     sa.setFrameShape(QFrame.NoFrame)
     sa.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    sa.setMinimumWidth(min_width)
     return sa
 
 
@@ -659,8 +660,7 @@ class Editor(QMainWindow):
         v.addLayout(r)
         self.float_widgets = [self.scale_s, self.rot_s, self.b_flip, self.b_anchor]
         v.addStretch()
-        w.setMinimumWidth(250)
-        self._dock("Toolbox", scrolled(w), Qt.LeftDockWidgetArea)
+        self._dock("Toolbox", scrolled(w, 290), Qt.LeftDockWidgetArea)
 
     def _build_right(self):
         """Detection workflow (top) and image / patch browser (bottom)."""
@@ -738,7 +738,7 @@ class Editor(QMainWindow):
         self.det_list = QListWidget()
         self.det_list.setMinimumHeight(70)
         v.addWidget(self.det_list, 1)
-        top = scrolled(w)
+        top = scrolled(w, 330)
 
         self.tabs = QTabWidget()
         self.img_list = QListWidget()
