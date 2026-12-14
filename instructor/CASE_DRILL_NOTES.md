@@ -25,7 +25,7 @@ agree*. This is the lesson: agreement between models is not evidence when the de
 loaded, edited image), which is itself worth a minute of discussion.
 
 **Keep the key away from students.** This file, `case_key.md`, `case_key.json`, `Case_Scoring.xlsx`,
-`make_cases.py`, `slides/` and `tools/make_slides.py` are marked `export-ignore`, so they are not in the GitHub
+`make_cases.py` and `tools/make_slides.py` are marked `export-ignore`, so they are not in the GitHub
 *Download ZIP*. They are still visible to anyone browsing a public repository. For a fully private key, keep them
 out of the public repo.
 

@@ -18,7 +18,7 @@ Show **slide 1** of `slides/Exercise1_slides.pptx` to brief (2 min). Hand out `S
 
 ## Part 3: the case drill
 How to run and score the six cases, and the answers, are in **`CASE_DRILL_NOTES.md`** and **`case_key.md`**.
-Those files, the scoring workbook, `make_cases.py`, the slides and the slide builder are left out of the student
+Those files, the scoring workbook, `make_cases.py` and the slide builder are left out of the student
 *Download ZIP* (see `.gitattributes`). They are still readable by anyone browsing a public repository; keep them
 out of the public repo if the key must stay private.
 

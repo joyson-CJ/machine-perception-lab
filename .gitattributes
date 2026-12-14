@@ -10,5 +10,4 @@ instructor/case_key.json export-ignore
 instructor/Case_Scoring.xlsx export-ignore
 instructor/make_cases.py export-ignore
 instructor/CASE_DRILL_NOTES.md export-ignore
-/slides export-ignore
 tools/make_slides.py export-ignore
