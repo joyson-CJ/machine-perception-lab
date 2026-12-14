@@ -1,0 +1,77 @@
+{
+ "01_Atlanta_fog.png": {
+  "aircraft": 2,
+  "site": "Atlanta",
+  "condition": "Heavy fog, two airliners"
+ },
+ "02_Basel_dense_apron.png": {
+  "aircraft": 31,
+  "site": "Basel",
+  "condition": "Crowded apron, 30+ aircraft, mixed sizes"
+ },
+ "03_Chicago_snow.png": {
+  "aircraft": 13,
+  "site": "Chicago",
+  "condition": "Snow cover, planes with strong shadows"
+ },
+ "04_Geneva_large_colourful.png": {
+  "aircraft": 22,
+  "site": "Geneva",
+  "condition": "Large, brightly painted aircraft, cloud shadow"
+ },
+ "05_HongKong_haze.png": {
+  "aircraft": 7,
+  "site": "HongKong",
+  "condition": "Thick haze, faint aircraft on a runway"
+ },
+ "06_London_grass_runway.png": {
+  "aircraft": 7,
+  "site": "London",
+  "condition": "Clear day, grass and taxiways"
+ },
+ "07_LosAngeles_washed_out.png": {
+  "aircraft": 3,
+  "site": "LosAngeles",
+  "condition": "Washed-out haze over a terminal"
+ },
+ "08_Miami_terminal_gates.png": {
+  "aircraft": 8,
+  "site": "Miami",
+  "condition": "Big aircraft at terminal gates"
+ },
+ "09_Munich_snow_sparse.png": {
+  "aircraft": 6,
+  "site": "Munich",
+  "condition": "Snowfield with small, scattered aircraft"
+ },
+ "10_Newark_dusk.png": {
+  "aircraft": 9,
+  "site": "Newark",
+  "condition": "Dark, low-contrast dusk scene"
+ },
+ "11_Oulu_dark_ground.png": {
+  "aircraft": 13,
+  "site": "Oulu",
+  "condition": "Dark ground, strong contrast"
+ },
+ "12_SaltLakeCity_shadows_clutter.png": {
+  "aircraft": 21,
+  "site": "SaltLakeCity",
+  "condition": "Dark terminal clutter and long shadows"
+ },
+ "13_SeoulIncheon_snow_runway_row.png": {
+  "aircraft": 9,
+  "site": "SeoulIncheon",
+  "condition": "Snowy runway, a row of aircraft"
+ },
+ "14_Unalaska_water_tiny.png": {
+  "aircraft": 9,
+  "site": "Unalaska",
+  "condition": "Runway by water, very small aircraft"
+ },
+ "15_Zhukovsky_hangars.png": {
+  "aircraft": 6,
+  "site": "Zhukovsky",
+  "condition": "Hangars and buildings, few small aircraft"
+ }
+}

@@ -72,11 +72,24 @@ def drag(a, b, button=Qt.LeftButton):
     pump(0.05)
 
 
-pump(1.0)
+pump(0.5)
+shot("00_start.png")
+check(not ed.b_run.isEnabled(), "Run detection is disabled before a model and image are chosen")
 img = os.path.join(ROOT, "dataset", "04_Geneva_large_colourful.png")
 ed.open_path(img)
+pump(0.2)
+check(not ed.b_run.isEnabled(), "Run detection still disabled until a model is loaded")
+ed.model_combo.setCurrentIndex(1)
+ed.load_model()
+end = time.time() + 30
+while ed.loaded_model is None and time.time() < end:
+    pump(0.05)
+check(ed.loaded_model == "yolo11s-obb.onnx" and ed.b_run.isEnabled(), "model loads and Run becomes enabled")
+ed.run_detection()
 wait_detect()
 n0 = planes()
+check("aircraft" in ed.report.text() and "Ground truth" in ed.report.text(), "assessment card filled in")
+ed.live_cb.setChecked(True)
 check(n0 >= 10, f"opened image, detector found {n0} planes")
 shot("01_opened.png")
 
@@ -146,6 +159,7 @@ if os.path.isdir(pdir) and ed.patch_list.count():
     shot("06_patches_tab.png")
     ed.modified = False
     ed.open_path(os.path.join(ROOT, "dataset", "06_London_grass_runway.png"))
+    ed.run_detection()
     wait_detect()
     base_n = planes()
     H, W = ed.base.shape[:2]
@@ -162,12 +176,46 @@ if os.path.isdir(pdir) and ed.patch_list.count():
     shot("07_decoy_patch.png")
     ed.modified = False
     ed.open_path(os.path.join(ROOT, "adversarial", "invisible_noise", "04_Geneva_adversarial.png"))
+    ed.run_detection()
     wait_detect()
-    check(planes() == 0, f"invisible-noise image: {planes()} planes")
+    check(ed.has_run and planes() == 0, f"invisible-noise image: {planes()} planes")
     ed.sliders["blur"].setValue(0.2, emit=True)
     wait_detect()
     check(planes() >= 12, f"blur 0.2 defence restores planes ({planes()})")
     ed.reset_sliders()
+
+# 8. heat map, cross-check, model switch
+ed.modified = False
+ed.open_path(img)
+ed.run_detection()
+wait_detect()
+ed.heat_cb.setChecked(True)
+wait_detect()
+check(ed.heat is not None and ed.heat.shape == ed.base.shape[:2] and ed.heat.max() > 0.5,
+      "AI vision heat map computed")
+shot("08_heatmap.png")
+ed.heat_cb.setChecked(False)
+ed.modified = False
+ed.open_path(os.path.join(ROOT, "adversarial", "invisible_noise", "04_Geneva_adversarial.png"))
+ed.run_detection()
+wait_detect()
+ed.crosscheck()
+end = time.time() + 60
+while ed.cross is None and time.time() < end:
+    pump(0.1)
+check(ed.cross is not None and ed.cross["YOLO11s"] == 0 and ed.cross["YOLO11m"] > 5,
+      f"cross-check exposes the model-specific attack {ed.cross}")
+shot("09_crosscheck.png")
+ed.model_combo.setCurrentIndex(2)
+pump(0.1)
+check(not ed.b_run.isEnabled() and ed.b_load.isEnabled(), "changing the dropdown requires Load again")
+ed.load_model()
+end = time.time() + 30
+while ed.loaded_model != "yolo11m-obb.onnx" and time.time() < end:
+    pump(0.05)
+ed.run_detection()
+wait_detect(60)
+check(planes() > 5, f"YOLO11m sees through the attack: {planes()} planes")
 
 # 7. save
 out = os.path.join(OUT, "saved_edit.png")

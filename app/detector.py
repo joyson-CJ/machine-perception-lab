@@ -106,14 +106,36 @@ class Detector:
         self.conf = conf
         self.iou = iou
 
-    def __call__(self, rgb: np.ndarray, conf: float | None = None) -> list[Detection]:
+    def __call__(self, rgb: np.ndarray, conf: float | None = None, heat: bool = False):
+        """Detect objects. With heat=True returns (detections, plane_heatmap HxW in 0..1)."""
         conf = self.conf if conf is None else conf
         if rgb.ndim == 2:
             rgb = np.stack([rgb] * 3, -1)
         rgb = np.ascontiguousarray(rgb[..., :3])
         img, r, left, top = _letterbox(rgb, self.size)
         x = img.astype(np.float32).transpose(2, 0, 1)[None] / 255.0
-        out = self.sess.run(None, {self.input_name: x})[0][0].T  # (N, 4+nc+1)
+        raw = self.sess.run(None, {self.input_name: x})[0][0]  # (4+nc+1, N)
+        dets = self._decode(raw.T, conf, r, left, top)
+        if not heat:
+            return dets
+        return dets, self._heatmap(raw[4], r, left, top, rgb.shape[:2])
+
+    def _heatmap(self, plane_scores, r, left, top, hw):
+        """Per-location 'plane' score from all three detection scales, in image coordinates."""
+        from PIL import Image
+        maps, i = [], 0
+        for stride in (8, 16, 32):
+            g = self.size // stride
+            m = plane_scores[i:i + g * g].reshape(g, g).astype(np.float32)
+            i += g * g
+            maps.append(np.asarray(Image.fromarray(m, mode="F").resize((self.size, self.size), Image.BILINEAR)))
+        h = np.max(maps, 0)
+        H, W = hw
+        nh, nw = int(round(H * r)), int(round(W * r))
+        h = h[top:top + nh, left:left + nw]
+        return np.asarray(Image.fromarray(h, mode="F").resize((W, H), Image.BILINEAR)).clip(0, 1)
+
+    def _decode(self, out, conf, r, left, top):
         nc = len(CLASSES)
         cls_scores = out[:, 4:4 + nc]
         cls = cls_scores.argmax(1)

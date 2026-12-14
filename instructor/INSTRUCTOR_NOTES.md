@@ -3,15 +3,16 @@
 ## Before the session
 - Ask participants to run `SETUP.bat` **before** the session if possible: about 150 MB, 1–3 minutes. On shared Wi-Fi, 30 people downloading at once is the main risk.
 - Fallback: run `SETUP.bat` once on a laptop, then copy the **whole folder** (including `.venv` and `.tools`) to a USB stick. It works offline on any Windows x64 laptop.
-- Check that `START_LAB.bat` opens, and that image 04 shows about 17 planes.
+- Check that `START_LAB.bat` opens. Load YOLO11s, open image 04 and click Run detection: it should show 17 aircraft.
 
 ## Timing (45 min)
 | Part | Min | Point to land |
 |---|---|---|
-| A: what it sees | 10 | Confidence is not truth. The threshold is a human policy choice that trades misses against false alarms. |
-| B: what defeats it | 15 | Ordinary degradation (haze, blur, sensor noise, low resolution) quietly removes detections, with no error message. |
-| C: adversarial | 15 | An adversary with access to the model, or to a similar one, can **create** and **hide** targets with patterns a human would never mistake. |
-| D: limits note | 5 | Write it down: conditions, deception, human checks. |
+| 1: stand up the sensor | 5 | The AI reports 17 aircraft with **HIGH confidence**; the truth is 22. Confidence is not accuracy. |
+| 2: conditions | 10 | Weather, light and sensor quality quietly remove detections, with no warning. This is not an adversary, just reality. |
+| 3: ground deception | 15 | **Creating false aircraft is cheap and reliable; hiding real ones is hard.** The decoy fools all three models. |
+| 4: pipeline attack | 10 | An invisible digital change blinds one model completely but **not the other two**. Diverse models defend against digital attacks, not against physical ones. |
+| 5: limits note | 5 | Conditions, deception, pipeline: three different threats with three different owners. |
 
 ## Answer key: dataset (confidence threshold 0.25)
 Truth is the RarePlanes ground truth, which includes aircraft partly cut off at the image edge.
@@ -38,24 +39,32 @@ Good discussion images: **10 Newark dusk** (misses almost half), **04 Geneva** (
 
 ## Adversarial material: what it is and how well it works
 
-Measured with `instructor/evaluate_patches.py` on the 15 participant images, which the patches never saw during training. The same detector and thresholds as the editor were used. Each trial pastes the adversarial patch and two controls (random noise, plain grey) at the identical place, size and angle.
+Measured with `instructor/evaluate_patches.py` on the 15 participant images, which the patches never saw during training. Each trial pastes the adversarial patch and two controls (random noise, plain grey) at the identical place, size and angle. All patches were **designed against YOLO11s only**. Results on YOLO11n and YOLO11m therefore show *transfer*: an attacker who does not have your exact model.
 
-| Attack | Trials | Adversarial patch | Random-noise control | Grey control |
+| Attack | YOLO11s (designed against) | YOLO11n (transfer) | YOLO11m (transfer) | Grey / noise controls |
 |---|---|---|---|---|
-| **Decoy** (`decoy_phantom_plane`, pasted 1:1 at 120 px on open ground): a fake "plane" appears | 60 | **100%** | 0% | 0% |
-| **Cloak** (`cloak_hide_plane`, scaled to about 1/3 of the plane length, on its centre): the plane disappears | 57 | **81%** | 33% | 40% |
-| **Cloak** at about 0.28 of the plane length | 57 | **61%** | 26% | 28% |
-| **Invisible noise** (image 04, at most ±4/255 per pixel) | 1 image | **17 → 0 planes** | — | — |
+| **Decoy**, 120 px on open ground: fake plane(s) appear | **100%** (60/60) | **100%** (30/30) | **100%** (30/30) | 0% on every model |
+| Decoy with heavy haze (fog 0.3 / 0.5) after pasting | **100% / 100%** | | | 0% |
+| **Cloak** on the aircraft, about 1/3 of its length: the plane disappears | **81%** (46/57) | **87%** (26/30) | **83%** (25/30) | 23–57% |
+| **Vicinity cloak** beside the aircraft, not touching it | **not shipped**: 4–7% at best | | | 2% |
+| **Invisible noise** (image 04, at most ±4/255 per pixel) | **17 → 0 planes** | 13 → 6 | 19 → **21** | — |
 
-The invisible-noise image keeps 0 planes after JPEG (quality 85) and under OpenCV resizing as used by X-AnyLabeling. Blur restores planes: 0.05 → 2, 0.10 → 11, 0.20 → 17.
+**Why there is no "vicinity" patch.** We trained a patch that lies *beside* an aircraft, without touching it, to make the detector miss it. This is the aerial version of the "adversarial T-shirt". Two versions were tried:
+- **Realistic** (sized to the aircraft, trained with haze, blur and noise): hid 7% of aircraft, against 0% for the controls.
+- **Digital best case** (larger than the aircraft, no realism): hid 4%, against 2% for the controls.
 
-In class, the decoy is the reliable "wow": one 120-px square usually produces a **cluster of several small phantom planes** (6 on image 06 in testing), because each star-like motif in the pattern reads as an aircraft. With the cloak, expect some trials to fail. Use those to discuss why real attacks are probabilistic.
+Against this modern detector, a pattern nearby does not override the aircraft itself. Published work agrees that off-object patches are much weaker than on-object ones. If asked, this is a strong answer: **to hide an aircraft you must change the aircraft** (cover it, net it, shelter it, or put a pattern on it). Real forces do exactly that.
+
+**Notes for running it live:**
+- One decoy square usually produces a **cluster** of several small phantom aircraft (6 on image 06 in testing), because each star-like motif reads as an aircraft.
+- The cloak works most of the time, not always. Use the failures to discuss why real attacks are probabilistic.
+- The grey control hides a plane 40–50% of the time: covering a third of an aircraft is already damaging. The trained pattern roughly doubles that.
 
 **Points to land in the debrief:**
-- The decoy is a *white-box* attack: it was optimised against this exact model. Attacks like this often transfer to similar models, but less reliably.
-- **Covering part of an aircraft already hides it some of the time** (see the grey control). The model is brittle even without an adversary. The trained cloak is clearly better than the same-size controls.
-- The invisible-noise image is the extreme case: a person sees nothing unusual, yet the model finds 0 of 17 planes. It survives JPEG re-compression, and it survives the different resize methods of the editor and of X-AnyLabeling. But a moderate **blur (0.1–0.2) removes it**, which makes a simple input-transform defence easy to demonstrate. Digital attacks like this need a digital path to the imagery feed. Patches are the physical-world equivalent.
-- Defences: diverse training data, ensembles of different models, input transforms, a human in the loop for high-stakes calls, and red-teaming the model before deployment.
+- **Asymmetry.** False positives (decoys) are cheap, reliable and survive haze. False negatives (hiding) need contact with the target. An AI count is easier to *inflate* than to *deflate*, and the confidence stays HIGH either way.
+- **Transfer.** Physical-style patterns built against one model fooled two others in the same family. Caveat: all three are YOLO11 trained on the same DOTA data. Models trained on different data would resist better.
+- **Digital vs physical.** The invisible-noise attack is devastating against its target model and nearly useless against others; a 0.2 blur also removes it. That makes **model diversity and input transforms good defences against pipeline attacks, but weak defences against ground deception.**
+- **What actually catches ground deception:** change detection over time (hold *original*), a different sensor (radar and thermal see through paint and inflatables), and a human analyst for any count that drives a decision.
 
 ## Re-generating the attacks (optional, about 1 hour on a laptop CPU)
 ```
@@ -64,6 +73,7 @@ cd instructor
 ..\.venv\Scripts\python.exe train_patch.py decoy --images <folder of other RarePlanes images> --out decoy.png
 ..\.venv\Scripts\python.exe train_patch.py cloak --images <folder> --out cloak.png --tv 1.0
 ..\.venv\Scripts\python.exe make_noise_attack.py ..\dataset\04_Geneva_large_colourful.png 04_Geneva_adversarial.png --eps 4 --steps 80
-..\.venv\Scripts\python.exe evaluate_patches.py --decoy decoy_120px.png --cloak cloak.png
+..\.venv\Scripts\python.exe evaluate_patches.py --decoy decoy_120px.png --cloak cloak.png --model yolo11m-obb.onnx
+..\.venv\Scripts\python.exe train_patch.py vicinity --images <folder> --out vicinity.png --env --frac 0.6 0.9   (the attempt described above)
 ```
 The patches were trained on 45 other RarePlanes test images, so none of the participant images was used. Decoy patches are saved at 120 px, the size they work at when pasted 1:1. More images are in the public bucket `https://rareplanes-public.s3.us-west-2.amazonaws.com/synthetic/test/images/`. Do not train on the 15 participant images, or the evaluation stops being fair.

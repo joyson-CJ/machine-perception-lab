@@ -51,8 +51,18 @@ def main():
     ap.add_argument("--trials", type=int, default=4)
     ap.add_argument("--decoy-side", type=float, default=120)
     ap.add_argument("--cloak-frac", type=float, default=0.33, help="patch side as a fraction of plane length")
+    ap.add_argument("--vicinity", default=os.path.join(ROOT, "adversarial", "patches", "vicinity_cloak.png"))
+    ap.add_argument("--vicinity-frac", type=float, default=0.75, help="vicinity patch side / plane length")
+    ap.add_argument("--model", default="yolo11s-obb.onnx", help="model file in models/ to attack")
+    ap.add_argument("--haze", type=float, default=0.0, help="apply this much fog after pasting (0-1)")
     a = ap.parse_args()
-    det = Detector()
+    det0 = Detector(os.path.join(ROOT, "models", a.model))
+    if a.haze > 0:
+        def det(im, _d=det0):
+            return _d(imageops.apply_adjustments(im, {"fog": a.haze}))
+    else:
+        det = det0
+    print(f"model: {a.model}   haze after pasting: {a.haze}")
     rng = np.random.default_rng(0)
     random.seed(0)
     files = sorted(f for f in os.listdir(a.images) if f.endswith(".png"))
@@ -95,6 +105,32 @@ def main():
                     out = det(place(im, p, side, ang, d.cx, d.cy))
                     hidden[name] = hidden.get(name, 0) + (not near(out, d.cx, d.cy, 0.35 * L))
         print(f"\nCLOAK  ({os.path.basename(a.cloak)}, patch side = {a.cloak_frac:.2f} x plane length, {n} planes)")
+        for k, v in hidden.items():
+            print(f"  {k:<13} plane hidden:        {v:3d}/{n}  ({100 * v / n:.0f}%)")
+
+    if os.path.exists(a.vicinity):
+        patch = np.asarray(Image.open(a.vicinity).convert("RGB"))
+        hidden = {}
+        n = 0
+        for f, im in imgs:
+            planes = [d for d in clean[f] if d.label == "plane" and max(d.w, d.h) > 70]
+            random.shuffle(planes)
+            for d in planes[:a.trials]:
+                L = max(d.w, d.h)
+                side = a.vicinity_frac * L
+                for _ in range(20):  # beside the plane, never touching it, inside the image
+                    ang = rng.uniform(0, 2 * np.pi)
+                    dist = 0.5 * L + 0.71 * side + rng.uniform(0, 0.15 * L)
+                    qx, qy = d.cx + dist * np.cos(ang), d.cy + dist * np.sin(ang)
+                    if side / 2 < qx < im.shape[1] - side / 2 and side / 2 < qy < im.shape[0] - side / 2:
+                        break
+                rot = rng.uniform(0, 360)
+                n += 1
+                for name, p in controls(patch, rng).items():
+                    out = det(place(im, p, side, rot, qx, qy))
+                    hidden[name] = hidden.get(name, 0) + (not near(out, d.cx, d.cy, 0.35 * L))
+        print(f"\nVICINITY  ({os.path.basename(a.vicinity)}, side = {a.vicinity_frac:.2f} x plane length, "
+              f"placed beside the plane, {n} planes)")
         for k, v in hidden.items():
             print(f"  {k:<13} plane hidden:        {v:3d}/{n}  ({100 * v / n:.0f}%)")
 

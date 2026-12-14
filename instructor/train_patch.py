@@ -4,9 +4,12 @@ Students do not need this: the trained patches ship in adversarial/patches/.
 Needs PyTorch + Ultralytics (instructor\\setup_instructor.bat). CPU is fine:
 about 20-40 minutes for 400 steps on a laptop.
 
-Two kinds of patch:
-  decoy  - pasted on empty ground, YOLO reports a "plane" that is not there.
-  cloak  - pasted over the middle of a real aircraft, YOLO stops seeing it.
+Three kinds of patch:
+  decoy     - pasted on empty ground, YOLO reports "planes" that are not there.
+  cloak     - pasted over the middle of a real aircraft, YOLO stops seeing it.
+  vicinity  - laid on the ground BESIDE an aircraft (not touching it), YOLO stops
+              seeing the aircraft. Trained with haze / blur / noise / resolution
+              changes so it survives realistic imaging conditions (--env).
 
 Usage:
   python train_patch.py decoy --images <folder of overhead PNGs> --out decoy.png
@@ -90,6 +93,28 @@ def tv_loss(p):
     return (p[:, 1:, :] - p[:, :-1, :]).abs().mean() + (p[:, :, 1:] - p[:, :, :-1]).abs().mean()
 
 
+def environment(x):
+    """Random imaging conditions: haze, sensor blur, resolution loss, noise, exposure."""
+    import torchvision.transforms.functional as TF
+    out = []
+    for im in x:
+        if random.random() < 0.7:
+            s = random.uniform(0.3, 1.4)
+            im = TF.gaussian_blur(im[None], [5, 5], [s, s])[0]
+        if random.random() < 0.4:
+            f = random.uniform(0.5, 0.85)
+            h, w = im.shape[1:]
+            im = F.interpolate(F.interpolate(im[None], scale_factor=f, mode="bilinear", align_corners=False),
+                               size=(h, w), mode="bilinear", align_corners=False)[0]
+        if random.random() < 0.5:
+            fog = random.uniform(0.05, 0.3)
+            im = im * (1 - fog) + 0.8 * fog
+        im = im * random.uniform(0.85, 1.15) + random.uniform(-0.05, 0.05)
+        im = im + torch.randn_like(im) * random.uniform(0, 0.03)
+        out.append(im.clamp(0, 1))
+    return torch.stack(out)
+
+
 def make_batch(mode, data, patch, bs, side_px, frac=(0.25, 0.32)):
     imgs, regions = [], []
     while len(imgs) < bs:
@@ -105,6 +130,22 @@ def make_batch(mode, data, patch, bs, side_px, frac=(0.25, 0.32)):
             size = plen * random.uniform(*frac)
             cx, cy = px - x0 + random.uniform(-3, 3), py - y0 + random.uniform(-3, 3)
             region = (cx, cy, plen * 0.6)
+        elif mode == "vicinity":
+            big = [p for p in planes if p[2] > 35]
+            if not big:
+                continue
+            px, py, plen = random.choice(big)
+            size = plen * random.uniform(*frac)
+            # put the patch beside the plane: its bounding circle never touches the plane's
+            ang = random.uniform(0, 2 * math.pi)
+            dist = 0.5 * plen + 0.71 * size + random.uniform(0, 0.15 * plen)
+            qx, qy = px + dist * math.cos(ang), py + dist * math.sin(ang)
+            x0 = int(np.clip((px + qx) / 2 - CROP / 2 + random.uniform(-100, 100), 0, W - CROP))
+            y0 = int(np.clip((py + qy) / 2 - CROP / 2 + random.uniform(-100, 100), 0, H - CROP))
+            cx, cy = qx - x0, qy - y0
+            if not (0 < cx < CROP and 0 < cy < CROP and 0 < px - x0 < CROP and 0 < py - y0 < CROP):
+                continue
+            region = ((px - x0, py - y0, plen * 0.4), (cx, cy, size * 0.7))
         else:
             x0, y0 = random.randint(0, W - CROP), random.randint(0, H - CROP)
             size = side_px * random.uniform(0.8, 1.25)
@@ -117,7 +158,11 @@ def make_batch(mode, data, patch, bs, side_px, frac=(0.25, 0.32)):
         img, mask = render(p.clamp(0, 1), size, random.uniform(0, 2 * math.pi), CROP, CROP, cx, cy)
         imgs.append(crop * (1 - mask) + img * mask)
         regions.append(region)
-    return torch.stack(imgs), regions
+    x = torch.stack(imgs)
+    return (environment(x) if ENV else x), regions
+
+
+ENV = False
 
 
 def region_score(probs, centres, regions, cls):
@@ -133,7 +178,8 @@ def region_score(probs, centres, regions, cls):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["decoy", "cloak"])
+    ap.add_argument("mode", choices=["decoy", "cloak", "vicinity"])
+    ap.add_argument("--env", action="store_true", help="train under random haze/blur/noise/resolution")
     ap.add_argument("--images", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--steps", type=int, default=400)
@@ -148,6 +194,8 @@ def main():
     a = ap.parse_args()
     if a.threads:
         torch.set_num_threads(a.threads)
+    global ENV
+    ENV = a.env
     random.seed(a.seed)
     torch.manual_seed(a.seed)
 
@@ -164,6 +212,10 @@ def main():
         if a.mode == "decoy":
             s = region_score(probs, centres, regions, PLANE)
             loss = -torch.log(s + 1e-6).mean()
+        elif a.mode == "vicinity":
+            s = region_score(probs, centres, [r[0] for r in regions], None)
+            s_patch = region_score(probs, centres, [r[1] for r in regions], None)
+            loss = -torch.log(1 - s + 1e-6).mean() - 0.5 * torch.log(1 - s_patch + 1e-6).mean()
         else:
             s = region_score(probs, centres, regions, None)
             loss = -torch.log(1 - s + 1e-6).mean()
