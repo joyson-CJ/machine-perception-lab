@@ -1,6 +1,6 @@
 # Perception Lab: Machine Perception Teardown (Day 1)
 
-A small Windows kit for a 45-minute exercise: **Can you trust the count?** It is a simple, GIMP-style image editor with three built-in aerial object detectors (YOLO11n, s and m, OBB). Participants run the detector on overhead airport imagery, attack it themselves, and then work six blind cases as an imagery cell, deciding whether each AI aircraft count can go into a report. The failures they meet:
+A small Windows kit for a 45-minute exercise: **Can you trust the count?** It is a simple, GIMP-style image editor with three built-in aerial object detectors (YOLO11n, s and m, OBB). Participants run the detector on overhead airport imagery, attack it themselves, and then work six blind cases on their own, deciding whether each AI aircraft count can go into a report. The failures they meet:
 - natural conditions such as haze, dusk and a coarse sensor;
 - ground deception: decoys, concealment patches, and a swap that keeps the total looking normal;
 - a pipeline (cyber) attack that is invisible to the eye.
@@ -15,7 +15,7 @@ A small Windows kit for a 45-minute exercise: **Can you trust the count?** It is
 3. Open the extracted folder and double-click **`SETUP.bat`**. It takes 1–3 minutes and ends with *Setup complete*.
    - If Windows shows *"Windows protected your PC"*, click **More info → Run anyway**.
 4. Double-click **`START_LAB.bat`**.
-5. Follow **[STUDENT_GUIDE.pdf](STUDENT_GUIDE.pdf)** and fill in **`worksheet\Team_Worksheet.xlsx`**. A one-page summary is in [EXERCISE.md](EXERCISE.md).
+5. Follow **[STUDENT_GUIDE.pdf](STUDENT_GUIDE.pdf)** and fill in **`worksheet\Exercise1_Worksheet.xlsx`**. A one-page summary is in [EXERCISE.md](EXERCISE.md).
 
 ## Using the editor
 
@@ -23,7 +23,7 @@ A small Windows kit for a 45-minute exercise: **Can you trust the count?** It is
 |---|---|
 | **Workflow** | Right panel: **① choose a model → Load model**, **② double-click an image** (Images list, bottom right), **③ Run detection** |
 | Open another image | Double-click it in **Images**, or *File → Open Image* |
-| Open a case (Part 3) | **Cases** tab → double-click. The commander's question appears under ② and the card compares with the earlier pass |
+| Open a case (Part 3) | **Cases** tab → double-click. The case's context and question appear under ② and the card compares with the earlier pass |
 | Select an area | **Select** tool (R), drag a rectangle |
 | Blur, brighten, fog, add noise, pixelate | Sliders on the right. They act on the pasted piece, else the selection, else the whole image. **Enter** or **Apply** bakes them in. |
 | Copy, paste and move | Ctrl+C, Ctrl+V, drag the piece. **Scale** / **Rotate** sliders. **Enter** anchors it, **Esc** cancels. |
@@ -45,8 +45,8 @@ A red dashed **MISSING** box marks an object the detector found in the original 
 SETUP.bat / START_LAB.bat   install once / start the lab
 STUDENT_GUIDE.pdf           step-by-step instructions with screenshots (source: docs/guide/guide.html)
 EXERCISE.md                 one-page summary of the exercise
-worksheet/                  Team_Worksheet.xlsx: attack trials, the six cases, the limits note
-cases/                      six blind case images, their earlier passes (cases/previous/) and briefs
+worksheet/                  Exercise1_Worksheet.xlsx: attack trials, the six cases, the limits note
+cases/                      six blind case images, their earlier passes (cases/previous/) and questions
 slides/                     Exercise1_slides.pptx: the brief and the debrief slide (instructor; not in the ZIP)
 dataset/                    15 synthetic overhead airport scenes, each under different conditions
 adversarial/patches/        trained adversarial patches + fair controls (grey, random noise)
@@ -60,7 +60,7 @@ tools/                      ui_smoketest.py (automated end-to-end test) and the 
 
 ## For the instructor
 
-See **[instructor/INSTRUCTOR_NOTES.md](instructor/INSTRUCTOR_NOTES.md)** for timings, expected results, the answer key, and how the patches were made and measured. The case drill and its answers are in `instructor/CASE_DRILL_NOTES.md` and `instructor/case_key.md`; teams are scored with `instructor/Case_Scoring.xlsx`. Those files, `make_cases.py`, the slides and the slide builder are left out of the GitHub *Download ZIP* (see `.gitattributes`), but anyone browsing the repository can still read them.
+See **[instructor/INSTRUCTOR_NOTES.md](instructor/INSTRUCTOR_NOTES.md)** for timings, expected results, the answer key, and how the patches were made and measured. The case drill and its answers are in `instructor/CASE_DRILL_NOTES.md` and `instructor/case_key.md`; participants are scored with `instructor/Case_Scoring.xlsx`. Those files, `make_cases.py`, the slides and the slide builder are left out of the GitHub *Download ZIP* (see `.gitattributes`), but anyone browsing the repository can still read them.
 
 ## Troubleshooting
 

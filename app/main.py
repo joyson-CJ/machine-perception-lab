@@ -1102,7 +1102,8 @@ class Editor(QMainWindow):
         t = self.truth.get(name)
         c = self.cases.get(name) if self.prev_pass else None
         if c:
-            self.image_state.setText(f"<b>{c['title']}</b><br><span style='color:#a8a8a8'>{c['brief']}</span>")
+            ctx = f"<br><span style='color:#a8a8a8'>{c['context']}</span>" if c.get("context") else ""
+            self.image_state.setText(f"<b>{c['title']}</b>{ctx}<br><b>Question:</b> {c['question']}")
         else:
             self.image_state.setText(f"<b>{os.path.splitext(name)[0]}</b>" +
                                      (f"<br><span style='color:#a8a8a8'>{t['condition']}</span>" if t else ""))

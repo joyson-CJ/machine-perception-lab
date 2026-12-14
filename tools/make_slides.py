@@ -40,11 +40,11 @@ def R(text, size=14, color=INK, bold=False, italic=False):
 def slide1():
     els = [dict(t="rect", x=0, y=0, w=W, h=H, fill=NIGHT)]
     els.append(dict(t="text", x=0.6, y=0.5, w=7.3, h=0.35,
-                    paras=[[R("DAY 1  ·  EXERCISE 1  ·  45 MIN  ·  TEAMS OF 3–4", 12, AMBER, True)]]))
+                    paras=[[R("DAY 1  ·  EXERCISE 1  ·  45 MIN  ·  INDIVIDUAL", 12, AMBER, True)]]))
     els.append(dict(t="text", x=0.6, y=0.88, w=7.4, h=0.85, paras=[[R("Can you trust the count?", 40, WHITE, True)]]))
     els.append(dict(t="text", x=0.6, y=1.85, w=7.2, h=1.0, paras=[[R(
-        "Every satellite pass over an enemy airfield now arrives with an AI aircraft count, and the count goes "
-        "into the commander's update. The other side knows that too.", 16, SOFT)]]))
+        "Every satellite pass over an enemy airfield now arrives with an AI aircraft count, and decisions "
+        "are made on that count. The other side knows that too.", 16, SOFT)]]))
     els.append(dict(t="rect", x=0.6, y=3.0, w=7.2, h=1.2, fill=PANEL, radius=True))
     els.append(dict(t="text", x=0.82, y=3.12, w=6.8, h=1.1, paras=[
         [R("OBJECTIVE", 11, AMBER, True)],
@@ -56,7 +56,7 @@ def slide1():
         "Perception Lab: YOLO11 detectors on synthetic satellite imagery, running offline on your laptop.", 10.5, SOFT)]]))
     steps = [("1", "5 min", "Stand up the sensor", "Load a detector, run it on overhead imagery and read its assessment."),
              ("2", "15 min", "Break it yourself", "Four attacks: bad conditions, decoys, concealment and a tampered image."),
-             ("3", "20 min", "The assessment desk", "Six blind cases. Trust the count or not, and what you tell the commander."),
+             ("3", "20 min", "The assessment desk", "Six blind cases. Trust the count or not, and what you would report."),
              ("4", "5 min", "Perception limits note", "Five answers, each backed by a Run ID anyone can reproduce.")]
     cw, gap, y0, ch = 2.9, 0.177, 4.65, 1.95
     for i, (n, t, head, desc) in enumerate(steps):
@@ -69,10 +69,10 @@ def slide1():
         els.append(dict(t="text", x=x + 0.18, y=y0 + 1.1, w=cw - 0.36, h=0.78, paras=[[R(desc, 12.5, SOFT)]]))
     els.append(dict(t="text", x=0.6, y=6.82, w=12.1, h=0.4, paras=[[
         R("Output: ", 12, AMBER, True),
-        R("a perception limits note and a scored case sheet (worksheet\\Team_Worksheet.xlsx). "
+        R("a perception limits note and a scored case sheet (worksheet\\Exercise1_Worksheet.xlsx). "
           "Step-by-step instructions: STUDENT_GUIDE.pdf", 12, SOFT)]]))
     notes = ("Brief: one minute on the scenario, one on the objective. Stress the Run ID: every number "
-             "they report must be reproducible. Teams of 3 or 4: operator, analyst, recorder.")
+             "they report must be reproducible. Everyone works individually.")
     return els, notes
 
 

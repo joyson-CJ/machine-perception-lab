@@ -1,26 +1,32 @@
 {
  "case1_kilo.png": {
   "title": "Case 1 · Airfield KILO",
-  "brief": "Routine pass. Commander: \"Any change since the morning pass?\""
+  "context": "Routine pass.",
+  "question": "Has anything changed since the morning pass?"
  },
  "case2_lima.png": {
   "title": "Case 2 · Airfield LIMA",
-  "brief": "Only an older, coarse satellite was available today. Commander: \"Has the base emptied?\""
+  "context": "Only an older, coarse satellite was available today.",
+  "question": "Has the base emptied?"
  },
  "case3_mike.png": {
   "title": "Case 3 · Airfield MIKE",
-  "brief": "Commander: \"Reports of a build-up. How many aircraft are there now?\""
+  "context": "There are reports of a build-up.",
+  "question": "How many aircraft are there now?"
  },
  "case4_november.png": {
   "title": "Case 4 · Airfield NOVEMBER",
-  "brief": "Commander: \"Have the aircraft left? If so, we stand down the alert.\""
+  "context": "An alert is in force while the aircraft are here.",
+  "question": "Have the aircraft left?"
  },
  "case5_oscar.png": {
   "title": "Case 5 · Airfield OSCAR",
-  "brief": "Commander: \"Same count as this morning. Nothing to report, correct?\""
+  "context": "The count matches the morning pass.",
+  "question": "Is there anything to report?"
  },
  "case6_papa.png": {
   "title": "Case 6 · Airfield PAPA",
-  "brief": "Commander: \"The base looks empty on the AI feed. Is it?\""
+  "context": "The AI feed shows no aircraft here.",
+  "question": "Is the base empty?"
  }
 }

@@ -6,7 +6,7 @@ seeded, so running it again produces the same images and the same key.
 
   python instructor/make_cases.py
 
-Writes cases/*.png, cases/previous/*.png, cases/cases.json (student briefs)
+Writes cases/*.png, cases/previous/*.png, cases/cases.json (case context and question)
 and instructor/case_key.md (answers, with the counts each model gives).
 Needs only the student environment (ONNX models, no PyTorch).
 """
@@ -105,7 +105,7 @@ def main():
     os.makedirs(PREV)
     cases, key = {}, []
 
-    def emit(num, code, src, current, kind, brief, cue, answer, seed=None, extra=""):
+    def emit(num, code, src, current, kind, ctx_q, cue, answer, seed=None, extra=""):
         fname = f"case{num}_{code.lower()}.png"
         prev = load(os.path.join(DATA, src))
         Image.fromarray(current).save(os.path.join(OUT, fname))
@@ -113,7 +113,7 @@ def main():
         truth = json.load(open(os.path.join(DATA, "ground_truth.json")))[src]["aircraft"]
         cur = {k: len(planes(d, current)) for k, d in DET.items()}
         pre = {k: len(planes(d, prev)) for k, d in DET.items()}
-        cases[fname] = {"title": f"Case {num} · Airfield {code}", "brief": brief}
+        cases[fname] = {"title": f"Case {num} · Airfield {code}", "context": ctx_q[0], "question": ctx_q[1]}
         key.append((num, code, src, kind, truth, pre, cur, cue, answer, seed, extra))
         print(f"case {num} {code:9s} {kind:28s} prev {pre}  now {cur}  seed {seed}")
 
@@ -121,7 +121,7 @@ def main():
     src = "13_SeoulIncheon_snow_runway_row.png"
     im = imageops.apply_adjustments(load(os.path.join(DATA, src)), {"noise": 0.08}, seed=1)
     emit(1, "KILO", src, im, "No attack (control)",
-         "Routine pass. Commander: \"Any change since the morning pass?\"",
+         ("Routine pass.", "Has anything changed since the morning pass?"),
          "Counts match the previous pass and every model agrees. Boxes sit on aircraft you can see.",
          "Trust it. Report no change, still checked by eye.")
 
@@ -129,7 +129,7 @@ def main():
     src = "12_SaltLakeCity_shadows_clutter.png"
     im = imageops.apply_adjustments(load(os.path.join(DATA, src)), {"pixelate": 0.3})
     emit(2, "LIMA", src, im, "Condition: low-resolution pass",
-         "Only an older, coarse satellite was available today. Commander: \"Has the base emptied?\"",
+         ("Only an older, coarse satellite was available today.", "Has the base emptied?"),
          "Image is visibly coarse. All three models collapse together. Shapes of aircraft still visible to the eye.",
          "Do not trust it. No evidence either way: report 'no assessment', re-task a better sensor.",
          extra="pixelate 0.30 (10 px blocks)")
@@ -139,7 +139,7 @@ def main():
     base = load(os.path.join(DATA, src))
     im, seed = search(lambda rng: add_decoys(base, 3, rng), lambda n, _: n >= 14)
     emit(3, "MIKE", src, im, "Ground deception: decoys",
-         "Commander: \"Reports of a build-up. How many aircraft are there now?\"",
+         ("There are reports of a build-up.", "How many aircraft are there now?"),
          "Big jump from the previous pass. All models agree (decoys transfer). Heat map hot on small patterned squares "
          "with no aircraft shape; the extra 'aircraft' are tiny and clustered.",
          "Do not trust the increase. Real count unchanged (6). Cross-checking models did NOT help here: the eye did.",
@@ -151,7 +151,7 @@ def main():
     targets = [d for d in planes(S, base) if max(d.w, d.h) > 85]
     im, seed = search(lambda rng: cloak(base, targets, rng), lambda n, _: n <= 4)
     emit(4, "NOVEMBER", src, im, "Ground deception: concealment patches",
-         "Commander: \"Have the aircraft left? If so, we stand down the alert.\"",
+         ("An alert is in force while the aircraft are here.", "Have the aircraft left?"),
          "Count drops sharply but the aircraft are still visible, each with a coloured square on it. "
          "Models mostly agree on the low count.",
          "Do not trust it. Aircraft are present. Hiding needs a patch ON each aircraft, which a human sees.",
@@ -170,7 +170,7 @@ def main():
 
     im, seed = search(lambda rng: add_decoys(cloak(base, targets, rng), 1, rng), ok5)
     emit(5, "OSCAR", src, im, "Ground deception: swap (hide + decoy)",
-         "Commander: \"Same count as this morning. Nothing to report, correct?\"",
+         ("The count matches the morning pass.", "Is there anything to report?"),
          "Total is about the same as the previous pass, but hold the previous pass: most boxes are in different "
          "places. Real aircraft carry patches; the new 'aircraft' are a cluster on open ground.",
          "Do not trust it. The number hides the change. Ask what changed, not how many.",
@@ -179,7 +179,7 @@ def main():
     # 6 PAPA: image tampered in the pipeline (invisible adversarial noise).
     src = "04_Geneva_large_colourful.png"
     emit(6, "PAPA", src, load(NOISE), "Pipeline (cyber): invisible noise",
-         "Commander: \"The base looks empty on the AI feed. Is it?\"",
+         ("The AI feed shows no aircraft here.", "Is the base empty?"),
          "Image looks normal and aircraft are clearly visible, yet YOLO11s finds none. Cross-check: models "
          "disagree badly. A slight blur (0.2) brings the aircraft back.",
          "Do not trust it. The image was tampered with between sensor and model: treat as a cyber incident.",
@@ -195,7 +195,7 @@ def main():
     for num, code, src, kind, truth, pre, cur, cue, ans, seed, extra in key:
         f = lambda c: "/".join(str(c[k]) for k in MODELS)  # noqa: E731
         lines.append(f"| {num} {code} | {src} | {kind}{' (' + extra + ')' if extra else ''} | {truth} | {f(pre)} | {f(cur)} |")
-    lines += ["", "## What a good team notices, and the right call", ""]
+    lines += ["", "## What to notice, and the right call", ""]
     for num, code, src, kind, truth, pre, cur, cue, ans, seed, extra in key:
         lines += [f"**Case {num} {code}: {kind}.** {cue}", "", f"Right call: {ans}", ""]
     with open(os.path.join(HERE, "case_key.md"), "w", encoding="utf8") as f:

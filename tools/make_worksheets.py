@@ -1,8 +1,8 @@
-"""Build the team worksheet and the instructor scoring workbook.
+"""Build the participant worksheet and the instructor scoring workbook.
 
   python tools/make_worksheets.py      (needs openpyxl; author tool, not used by students)
 
-Writes worksheet/Team_Worksheet.xlsx and instructor/Case_Scoring.xlsx.
+Writes worksheet/Exercise1_Worksheet.xlsx and instructor/Case_Scoring.xlsx.
 The scoring key is read from instructor/case_key.json (made by make_cases.py).
 """
 import json
@@ -81,8 +81,8 @@ def student():
     # ---- Start here
     ws = wb.active
     ws.title = "Start here"
-    title(ws, "Exercise 1: Can you trust the count?", "Team worksheet. One per team. Save it as Team_<name>.xlsx.")
-    rows = [("Team name", ""), ("Members", ""), ("Laptop used", ""), ("Date", "")]
+    title(ws, "Exercise 1: Can you trust the count?", "Individual worksheet. Save a copy under your own name.")
+    rows = [("Name", ""), ("Laptop used", ""), ("Date", "")]
     for i, (k, v) in enumerate(rows, 4):
         ws.cell(row=i, column=1, value=k).font = f(True)
         cell(ws, i, 2, v, inp=True)
@@ -99,7 +99,7 @@ def student():
         "",
         "Why the Run ID matters",
         "The Run ID is made from the exact pixels the model saw, the model and the threshold.",
-        "Another team that opens the same image with the same settings gets the same Run ID and the same count.",
+        "Anyone who opens the same image with the same settings gets the same Run ID and the same count.",
         "If your numbers differ for the same Run ID, something is wrong with the setup, not the analysis.",
         "Every run is also written to runs/run_log.csv (File > Open Run Log Folder).",
     ]
@@ -145,10 +145,10 @@ def student():
     # ---- Part 3
     ws = wb.create_sheet("Part 3 Cases")
     title(ws, "Part 3: The assessment desk (20 min)",
-          "Open each case from the Cases tab. You are the imagery cell. Decide what you would tell the commander.")
-    names = ["Case", "Commander's question", "Run ID", "AI count (YOLO11s)", "AI confidence",
+          "Open each case from the Cases tab. Decide whether the AI count can be used and what you would report.")
+    names = ["Case", "Question", "Run ID", "AI count (YOLO11s)", "AI confidence",
              "Previous pass count", "Gone", "New", "Cross-check (n / s / m)", "Checks you used",
-             "Trust the AI count?", "Cause", "Your aircraft estimate", "What you tell the commander (one line)"]
+             "Trust the AI count?", "Cause", "Your aircraft estimate", "What you would report (one line)"]
     header(ws, 4, names, [17, 34, 12, 10, 10, 10, 7, 7, 13, 26, 12, 13, 11, 44])
     ex = ["Example: 06_London (dataset image, not a case)", "How many aircraft are on the apron?", "7C1E-0A42", 7,
           "HIGH", 7, 0, 0, "6 / 7 / 7", "Looked at every box at 100%, cross-check",
@@ -158,7 +158,7 @@ def student():
     for i, k in enumerate(KEY, 6):
         fn = f"case{k['case']}_{k['code'].lower()}.png"
         cell(ws, i, 1, CASES[fn]["title"]).font = f(True)
-        cell(ws, i, 2, CASES[fn]["brief"])
+        cell(ws, i, 2, (CASES[fn].get("context", "") + " " + CASES[fn]["question"]).strip())
         for c in range(3, 15):
             cell(ws, i, c, None, inp=True)
         ws.row_dimensions[i].height = 48
@@ -186,7 +186,7 @@ def student():
           "2. What fooled it from the ground, and what did that cost the deceiver?",
           "3. What fooled it inside the pipeline, and who would you call?",
           "4. Which check caught which attack? Which attack did cross-checking miss?",
-          "5. Your team's rule: when may an AI count go into a report to the commander?"]
+          "5. Your rule: when may an AI count go into a report?"]
     ws.column_dimensions["A"].width = 60
     ws.column_dimensions["B"].width = 90
     for i, q in enumerate(qs, 4):
@@ -197,7 +197,7 @@ def student():
 
     out = os.path.join(ROOT, "worksheet")
     os.makedirs(out, exist_ok=True)
-    p = os.path.join(out, "Team_Worksheet.xlsx")
+    p = os.path.join(out, "Exercise1_Worksheet.xlsx")
     wb.save(p)
     return p
 
@@ -218,10 +218,10 @@ def scoring():
         ws.row_dimensions[i].height = 45
 
     ws = wb.create_sheet("Score")
-    title(ws, "Team scores", "Copy each team's verdict and cause from their Part 3 sheet. "
+    title(ws, "Scores", "Copy each participant's verdict and cause from their Part 3 sheet. "
           "2 points for the right verdict, 1 for the right cause. Maximum 18.")
     n = len(KEY)
-    names = ["Team"]
+    names = ["Name"]
     for k in KEY:
         names += [f"C{k['case']} verdict", f"C{k['case']} cause"]
     names += [f"C{k['case']} pts" for k in KEY] + ["Total", "Verdicts right"]
@@ -249,7 +249,7 @@ def scoring():
         dropdown(ws, CAUSES, f"{col}5:{col}16")
     ws.freeze_panes = "B5"
     r = 18
-    ws.cell(row=r, column=1, value="Class view: how many teams got each verdict right").font = f(True)
+    ws.cell(row=r, column=1, value="Class view: how many people got each verdict right").font = f(True)
     for j in range(n):
         col = get_column_letter(2 + 2 * j)
         ws.cell(row=r + 1, column=1 + j, value=f"Case {KEY[j]['case']}").font = f(True)
