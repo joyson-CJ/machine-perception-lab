@@ -44,6 +44,7 @@ A red dashed **MISSING** box marks an object the detector found in the original 
 ```
 SETUP.bat / START_LAB.bat   install once / start the lab
 TASK_GUIDE.pdf              step-by-step instructions with screenshots (source: docs/guide/guide.html)
+print/                      the printed handouts: task guide and worksheet, colour and black-and-white PDFs
 EXERCISE.md                 one-page summary of the exercise
 worksheet/                  Exercise1_Worksheet.xlsx: attack trials, the six cases, the limits note
 cases/                      six blind case images, their earlier passes (cases/previous/) and questions

@@ -69,8 +69,8 @@ def slide1():
         els.append(dict(t="text", x=x + 0.18, y=y0 + 1.1, w=cw - 0.36, h=0.78, paras=[[R(desc, 12.5, SOFT)]]))
     els.append(dict(t="text", x=0.6, y=6.82, w=12.1, h=0.4, paras=[[
         R("Output: ", 12, AMBER, True),
-        R("a perception limits note and a scored case sheet (worksheet\\Exercise1_Worksheet.xlsx). "
-          "Step-by-step instructions: TASK_GUIDE.pdf", 12, SOFT)]]))
+        R("the completed worksheet handout. Part 3 is scored; Part 4 is your perception limits note. "
+          "Step-by-step instructions: the task guide handout.", 12, SOFT)]]))
     notes = ("Brief: one minute on the scenario, one on the objective. Stress the Run ID: every number "
              "they report must be reproducible. Everyone works individually.")
     return els, notes
