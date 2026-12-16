@@ -43,7 +43,7 @@ A red dashed **MISSING** box marks an object the detector found in the original 
 
 ```
 SETUP.bat / START_LAB.bat   install once / start the lab
-TASK_GUIDE.pdf              step-by-step instructions with screenshots (source: docs/guide/guide.html)
+TASK_GUIDE.pdf              step-by-step instructions with screenshots
 EXERCISE.md                 one-page summary of the exercise
 worksheet/                  Exercise1_Worksheet.xlsx: attack trials, the six cases, the limits note
 cases/                      six blind case images, their earlier passes (cases/previous/) and questions
@@ -52,14 +52,7 @@ adversarial/patches/        trained adversarial patches + fair controls (grey, r
 adversarial/invisible_noise/  an image with an invisible adversarial perturbation (+ magnified view)
 models/                     three detectors: YOLO11n / s / m-OBB (Ultralytics, DOTA-v1.0, 15 classes)
 app/                        the editor (Python, PySide6, ONNX Runtime; CPU only)
-instructor/                 answer key, results, and scripts that regenerate the attacks (PyTorch)
-tools/                      ui_smoketest.py (automated end-to-end test) and the scripts that build the
-                            guide screenshots, worksheet and slides
 ```
-
-## For the instructor
-
-See **[instructor/INSTRUCTOR_NOTES.md](instructor/INSTRUCTOR_NOTES.md)** for timings, expected results, the answer key, and how the patches were made and measured. The case drill and its answers are in `instructor/CASE_DRILL_NOTES.md` and `instructor/case_key.md`; participants are scored with `instructor/Case_Scoring.xlsx`. Those files, `make_cases.py` and the slide builder are left out of the GitHub *Download ZIP* (see `.gitattributes`), but anyone browsing the repository can still read them.
 
 ## Troubleshooting
 
