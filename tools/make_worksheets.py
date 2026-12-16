@@ -74,6 +74,22 @@ def dropdown(ws, options, rng):
     ws.add_data_validation(dv)
 
 
+def print_setup(wb):
+    """A4 landscape, one page wide, black and white, header row repeated on every page."""
+    for ws in wb.worksheets:
+        ps = ws.page_setup
+        ps.orientation = "landscape"
+        ps.paperSize = ws.PAPERSIZE_A4
+        ps.fitToWidth = 1
+        ps.fitToHeight = 0
+        ps.blackAndWhite = True
+        ws.sheet_properties.pageSetUpPr.fitToPage = True
+        ws.print_options.gridLines = True
+        ws.page_margins.left = ws.page_margins.right = 0.4
+        if ws.max_row >= 4 and ws["A4"].value and ws["B4"].value:
+            ws.print_title_rows = "4:4"
+
+
 def student():
     wb = Workbook()
     wb.calculation.fullCalcOnLoad = True
@@ -198,6 +214,7 @@ def student():
     out = os.path.join(ROOT, "worksheet")
     os.makedirs(out, exist_ok=True)
     p = os.path.join(out, "Exercise1_Worksheet.xlsx")
+    print_setup(wb)
     wb.save(p)
     return p
 
@@ -257,6 +274,7 @@ def scoring():
                     value=f"=COUNTIF({col}5:{col}16,Key!$F${5 + j})&\" of \"&COUNTA(A5:A16)")
         x.font = f()
     p = os.path.join(ROOT, "instructor", "Case_Scoring.xlsx")
+    print_setup(wb)
     wb.save(p)
     return p
 
