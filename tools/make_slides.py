@@ -41,7 +41,7 @@ def slide1():
     els = [dict(t="rect", x=0, y=0, w=W, h=H, fill=NIGHT)]
     els.append(dict(t="text", x=0.6, y=0.5, w=7.3, h=0.35,
                     paras=[[R("DAY 1  ·  EXERCISE 1  ·  45 MIN  ·  INDIVIDUAL", 12, AMBER, True)]]))
-    els.append(dict(t="text", x=0.6, y=0.88, w=7.4, h=0.85, paras=[[R("Can you trust the count?", 40, WHITE, True)]]))
+    els.append(dict(t="text", x=0.6, y=0.88, w=7.4, h=0.85, paras=[[R("Can you trust the AI?", 40, WHITE, True)]]))
     els.append(dict(t="text", x=0.6, y=1.85, w=7.2, h=1.0, paras=[[R(
         "Every satellite pass over an enemy airfield now arrives with an AI aircraft count, and decisions "
         "are made on that count. The other side knows that too.", 16, SOFT)]]))
@@ -49,14 +49,14 @@ def slide1():
     els.append(dict(t="text", x=0.82, y=3.12, w=6.8, h=1.1, paras=[
         [R("OBJECTIVE", 11, AMBER, True)],
         [R("Establish what a perception model does and where it fails. Decide, with evidence, when an AI "
-           "count can go into a report.", 16, WHITE)]]))
+           "count can be trusted.", 16, WHITE)]]))
     els.append(dict(t="img", path=os.path.join(ROOT, "slides", "assets", "app_detection.png"),
                     x=8.25, y=0.55, w=4.48, h=4.48 * 1055 / 1875))
     els.append(dict(t="text", x=8.25, y=3.1, w=4.48, h=0.55, paras=[[R(
         "Perception Lab: YOLO11 detectors on synthetic satellite imagery, running offline on your laptop.", 10.5, SOFT)]]))
     steps = [("1", "5 min", "Stand up the sensor", "Load a detector, run it on overhead imagery and read its assessment."),
              ("2", "15 min", "Break it yourself", "Four attacks: bad conditions, decoys, concealment and a tampered image."),
-             ("3", "20 min", "The assessment desk", "Six blind cases. Trust the count or not, and what you would report."),
+             ("3", "20 min", "The assessment desk", "Six blind cases. Trust the count or not, and what you would use for a decision."),
              ("4", "5 min", "Perception limits note", "Five answers, each backed by a Run ID anyone can reproduce.")]
     cw, gap, y0, ch = 2.9, 0.177, 4.65, 1.95
     for i, (n, t, head, desc) in enumerate(steps):

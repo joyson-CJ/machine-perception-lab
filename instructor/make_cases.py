@@ -1,4 +1,4 @@
-"""Build the blind case files for Part 3 ("Can you trust the count?").
+"""Build the blind case files for Part 3 ("Can you trust the AI?").
 
 Each case is a current pass over an airfield plus an earlier pass of the same
 site. Some current passes have something planted in them. The script is

@@ -13,7 +13,7 @@ Show **slide 1** of `slides/Exercise1_slides.pptx` to brief (2 min). Hand out `T
 | 1: stand up the sensor | 5 | The AI reports 17 aircraft with **HIGH confidence** on image 04; the truth is 22. Confidence is not accuracy. |
 | 2: break it yourself | 15 | Each participant causes all four failure types with their own hands: condition, decoy, concealment, tampering. Decoys are cheap and reliable; hiding needs a patch on the aircraft. |
 | 3: the assessment desk | 20 | Six blind cases. The numbers look plausible and most carry HIGH or MEDIUM confidence. Participants have to work out which to trust. |
-| 4: limits note | 5 | Their own rule for when an AI count may go into a report. |
+| 4: limits note | 5 | Their own rule for when an AI count may be trusted. |
 | Debrief | after | **Slide 2**: what each attack did, what caught it, the five rules. Show the class scores from `Case_Scoring.xlsx` first. |
 
 ## Part 3: the case drill

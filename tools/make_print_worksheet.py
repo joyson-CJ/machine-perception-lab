@@ -5,7 +5,7 @@
 Same questions as worksheet/Exercise1_Worksheet.xlsx, laid out for writing by hand: fill-in lines,
 and "circle one" where the Excel sheet has a dropdown. Case questions come from cases/cases.json and
 the limits-note questions from the workbook, so the two stay in step.
-Writes print/Exercise1_Worksheet_print_BW.pdf with Microsoft Edge.
+Writes print/Exercise1_Worksheet_colour.pdf and print/Exercise1_Worksheet_print_BW.pdf with Microsoft Edge.
 """
 import html
 import json
@@ -16,7 +16,8 @@ from openpyxl import load_workbook
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TMP = os.path.join(ROOT, "print", "_worksheet_print_bw.html")
-OUT = os.path.join(ROOT, "print", "Exercise1_Worksheet_print_BW.pdf")
+OUTS = {"bw": os.path.join(ROOT, "print", "Exercise1_Worksheet_print_BW.pdf"),
+        "colour": os.path.join(ROOT, "print", "Exercise1_Worksheet_colour.pdf")}
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
 CSS = """
@@ -49,6 +50,20 @@ p { margin: 3px 0 6px; }
 .meanings div { margin: 1px 0; }
 """
 
+# Same palette as the task guide: navy panels, red accents.
+COLOUR_CSS = """
+h1 { color: #1f2a36; }
+h2 { border-bottom-color: #1f2a36; color: #1f2a36; }
+.rules { background: #f4f6f8; border-color: #c9d0d8; border-left: 4px solid #1f2a36; }
+.ex { background: #fdf1f2; border-color: #e63946; }
+.block { border-color: #1f2a36; padding-top: 0; }
+.bt { background: #1f2a36; color: #fff; margin: 0 -9px 5px; padding: 4px 9px; }
+.q { margin-top: 2px; }
+.opts span { border-color: #1f2a36; color: #1f2a36; }
+.f .l, .line { border-bottom-color: #5b6673; }
+.meanings { background: #f4f6f8; border-color: #c9d0d8; }
+"""
+
 
 def e(t):
     return html.escape(str(t))
@@ -70,10 +85,16 @@ def main():
     meanings = [wb["Part 3 Cases"][f"A{r}"].value for r in range(14, 20)]
     checks = ["Eye", "Previous pass", "Cross-check", "Heat map", "Blur test"]
 
-    h = [f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>"]
-    h.append("<h1>Exercise 1: Can you trust the count?</h1>")
+    for kind, out in OUTS.items():
+        css = CSS + (COLOUR_CSS if kind == "colour" else "")
+        render(build(css, cases, limits, meanings, checks), out)
+
+
+def build(css, cases, limits, meanings, checks):
+    h = [f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{css}</style></head><body>"]
+    h.append("<h1>Exercise 1: Can you trust the AI?</h1>")
     h.append("<div class='sub'>Individual worksheet · Day 1 · 45 minutes</div>")
-    h.append("<div class='who'>" + field("Name", "w2") + field("Laptop used") + field("Date") + "</div>")
+    h.append("<div class='who'>" + field("Name", "w3") + field("Date") + "</div>")
     h.append("<div class='rules'><span class='rt'>How to fill this in</span>"
              "Write the <b>Run ID</b> from the assessment card next to every count. Where options are given, circle one.<br>"
              "Keep these settings fixed unless a step says otherwise: <b>YOLO11s</b>, confidence threshold <b>0.25</b>. "
@@ -97,7 +118,7 @@ def main():
 
     # Part 3
     h.append("<h2 class='page'>Part 3: The assessment desk (20 min)</h2>")
-    h.append("<p>Open each case from the Cases tab. Decide whether the AI count can be used and what you would report. "
+    h.append("<p>Open each case from the Cases tab. Decide whether the AI count can be trusted and what you would use for a decision. "
              "About three minutes per case.</p>")
     for fname, c in cases.items():
         q = (c.get("context", "") + " " + c["question"]).strip()
@@ -111,7 +132,7 @@ def main():
                  field("Your aircraft estimate") + "</div>")
         h.append("<div class='row'>" + circle("Cause", ["None", "Condition", "Decoy", "Concealment", "Swap",
                                                          "Tampering"]) + "</div>")
-        h.append("<div class='row'>" + field("What you would report (one line)", "w3") + "</div></div>")
+        h.append("<div class='row'>" + field("What you would use for a decision (one line)", "w3") + "</div></div>")
     h.append("<div class='meanings'><b>Cause meanings</b>" + "".join(f"<div>{e(m)}</div>" for m in meanings) + "</div>")
 
     # Part 4
@@ -120,16 +141,19 @@ def main():
     for q in limits:
         h.append(f"<div class='block'><div class='bt'>{e(q)}</div>" + "<div class='line'></div>" * 5 + "</div>")
     h.append("</body></html>")
+    return "".join(h)
 
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    open(TMP, "w", encoding="utf8").write("".join(h))
+
+def render(doc, out):
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    open(TMP, "w", encoding="utf8").write(doc)
     url = "file:///" + TMP.replace("\\", "/").replace(" ", "%20")
     prof = os.path.join(os.environ.get("TEMP", ROOT), "edge_print_profile")
     subprocess.run([EDGE, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
-                    f"--user-data-dir={prof}", f"--print-to-pdf={OUT}", url],
+                    f"--user-data-dir={prof}", f"--print-to-pdf={out}", url],
                    check=True, capture_output=True, timeout=120)
     os.remove(TMP)
-    print("wrote", OUT)
+    print("wrote", out)
 
 
 if __name__ == "__main__":

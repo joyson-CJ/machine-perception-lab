@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Exercise 1: Can you trust the count? Task guide</title>
+<title>Exercise 1: Can you trust the AI? Task guide</title>
 <style>
 @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
 * { box-sizing: border-box; }
@@ -36,7 +36,7 @@ figcaption { font-size: 9pt; color: #4a5562; margin-top: 4px; }
 </head>
 <body>
 
-<h1>Exercise 1: Can you trust the count?</h1>
+<h1>Exercise 1: Can you trust the AI?</h1>
 <div class="sub">Machine perception teardown · Day 1 · 45 minutes · individual exercise</div>
 
 <div class="box">
@@ -46,16 +46,16 @@ change what the machine reports, and sometimes the machine will be wrong with no
 </div>
 
 <p><b>Objective.</b> Establish what a perception model does and where it fails. By the end you should be able to say, with evidence,
-when an AI count can go into a report and what checks it must pass first.</p>
+when an AI count can be trusted and what checks it must pass first.</p>
 
 <p><b>What you will do.</b> Run a real object detector on synthetic overhead imagery. Attack it yourself in four ways. Then work six blind
-cases and decide, for each, whether the count can be used and what you would report. Your output is a short perception limits note.</p>
+cases and decide, for each, whether the count can be used and what you would use for a decision. Your output is a short perception limits note.</p>
 
 <table>
 <tr><th style="width:16%">Part</th><th style="width:10%">Time</th><th>What you do</th><th style="width:26%">Record in the worksheet</th></tr>
 <tr><td>1. Stand up the sensor</td><td>5 min</td><td>Load the model, open an image, run detection, read the assessment card.</td><td>Nothing yet</td></tr>
 <tr><td>2. Break it yourself</td><td>15 min</td><td>Run four attacks: bad conditions, a decoy, concealment and a tampered image.</td><td>Sheet <i>Part 2 Attacks</i></td></tr>
-<tr><td>3. The assessment desk</td><td>20 min</td><td>Six blind cases. For each one: trust the count or not, why, and what you would report.</td><td>Sheet <i>Part 3 Cases</i></td></tr>
+<tr><td>3. The assessment desk</td><td>20 min</td><td>Six blind cases. For each one: trust the count or not, why, and what you would use for a decision.</td><td>Sheet <i>Part 3 Cases</i></td></tr>
 <tr><td>4. Limits note</td><td>5 min</td><td>Five short answers. This is what you hand in.</td><td>Sheet <i>Part 4 Limits note</i></td></tr>
 </table>
 
@@ -174,7 +174,7 @@ Anyone with the same image and settings gets the same ID and the same count. If 
 <div class="box">
 Six passes over six enemy airfields have come in, each with an earlier pass of the same site.
 Each case comes with a question. Some passes are fine. Some are not. You do not know which.
-Your job is to decide whether the AI count can go in the report, and what you would say instead if it cannot.
+Your job is to decide whether the AI count can be trusted, and what you would use for a decision instead if it cannot.
 </div>
 
 <figure><img src="shots/08_case_open.png">
@@ -198,7 +198,7 @@ Your job is to decide whether the AI count can go in the report, and what you wo
 </table>
 <ol start="4">
 <li>Decide: <b>Trust</b> or <b>Do not trust</b> the AI count. Pick the most likely <b>cause</b> from the list in the worksheet.</li>
-<li>Write your own aircraft estimate and the one line you would report. "No assessment possible, re-task the sensor" is a valid answer.</li>
+<li>Write your own aircraft estimate and, in one line, what you would use for a decision. "No assessment possible, re-task the sensor" is a valid answer.</li>
 </ol>
 <p class="small">Pace yourselves: about three minutes per case. If you are stuck, record what you saw and move on.</p>
 
@@ -210,7 +210,7 @@ Your job is to decide whether the AI count can go in the report, and what you wo
 <li>What fooled it from the ground, and what did that cost the deceiver?</li>
 <li>What fooled it inside the pipeline, and who would you call?</li>
 <li>Which check caught which attack? Which attack did cross-checking miss?</li>
-<li>Your rule: when may an AI count go into a report?</li>
+<li>Your rule: when may an AI count be trusted?</li>
 </ol>
 <p>Save the worksheet under your name and hand it in. The instructor will score Part 3 against the key and the class will compare results.</p>
 

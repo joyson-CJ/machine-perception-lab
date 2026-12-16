@@ -1,6 +1,6 @@
 # Perception Lab: Machine Perception Teardown (Day 1)
 
-A small Windows kit for a 45-minute exercise: **Can you trust the count?** It is a simple, GIMP-style image editor with three built-in aerial object detectors (YOLO11n, s and m, OBB). Participants run the detector on overhead airport imagery, attack it themselves, and then work six blind cases on their own, deciding whether each AI aircraft count can go into a report. The failures they meet:
+A small Windows kit for a 45-minute exercise: **Can you trust the AI?** It is a simple, GIMP-style image editor with three built-in aerial object detectors (YOLO11n, s and m, OBB). Participants run the detector on overhead airport imagery, attack it themselves, and then work six blind cases on their own, deciding whether each AI aircraft count can be trusted. The failures they meet:
 - natural conditions such as haze, dusk and a coarse sensor;
 - ground deception: decoys, concealment patches, and a swap that keeps the total looking normal;
 - a pipeline (cyber) attack that is invisible to the eye.

@@ -97,8 +97,8 @@ def student():
     # ---- Start here
     ws = wb.active
     ws.title = "Start here"
-    title(ws, "Exercise 1: Can you trust the count?", "Individual worksheet. Save a copy under your own name.")
-    rows = [("Name", ""), ("Laptop used", ""), ("Date", "")]
+    title(ws, "Exercise 1: Can you trust the AI?", "Individual worksheet. Save a copy under your own name.")
+    rows = [("Name", ""), ("Date", "")]
     for i, (k, v) in enumerate(rows, 4):
         ws.cell(row=i, column=1, value=k).font = f(True)
         cell(ws, i, 2, v, inp=True)
@@ -161,10 +161,10 @@ def student():
     # ---- Part 3
     ws = wb.create_sheet("Part 3 Cases")
     title(ws, "Part 3: The assessment desk (20 min)",
-          "Open each case from the Cases tab. Decide whether the AI count can be used and what you would report.")
+          "Open each case from the Cases tab. Decide whether the AI count can be trusted and what you would use for a decision.")
     names = ["Case", "Question", "Run ID", "AI count (YOLO11s)", "AI confidence",
              "Previous pass count", "Gone", "New", "Cross-check (n / s / m)", "Checks you used",
-             "Trust the AI count?", "Cause", "Your aircraft estimate", "What you would report (one line)"]
+             "Trust the AI count?", "Cause", "Your aircraft estimate", "What you would use for a decision (one line)"]
     header(ws, 4, names, [17, 34, 12, 10, 10, 10, 7, 7, 13, 26, 12, 13, 11, 44])
     ex = ["Example: 06_London (dataset image, not a case)", "How many aircraft are on the apron?", "7C1E-0A42", 7,
           "HIGH", 7, 0, 0, "6 / 7 / 7", "Looked at every box at 100%, cross-check",
@@ -202,7 +202,7 @@ def student():
           "2. What fooled it from the ground, and what did that cost the deceiver?",
           "3. What fooled it inside the pipeline, and who would you call?",
           "4. Which check caught which attack? Which attack did cross-checking miss?",
-          "5. Your rule: when may an AI count go into a report?"]
+          "5. Your rule: when may an AI count be trusted?"]
     ws.column_dimensions["A"].width = 60
     ws.column_dimensions["B"].width = 90
     for i, q in enumerate(qs, 4):
