@@ -10,7 +10,7 @@ A small Windows kit for a 45-minute exercise: **Can you trust the count?** It is
 
 ## Install (participants)
 
-1. On the GitHub page: **Code → Download ZIP**.
+1. Download the ZIP: <https://github.com/joyson-CJ/machine-perception-lab/releases/latest/download/Machine_Perception_Lab.zip> (or on the GitHub page, **Code → Download ZIP**).
 2. Right-click the downloaded ZIP → **Extract All…** Do not run anything from inside the ZIP.
 3. Open the extracted folder and double-click **`SETUP.bat`**. It takes 1–3 minutes and ends with *Setup complete*.
    - If Windows shows *"Windows protected your PC"*, click **More info → Run anyway**.

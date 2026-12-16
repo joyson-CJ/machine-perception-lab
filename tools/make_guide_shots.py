@@ -2,7 +2,8 @@
 
   .venv\\Scripts\\python.exe tools\\make_guide_shots.py
 
-Writes docs/guide/shots/*.png. Numbered badges match the steps in the guide.
+Writes docs/guide/shots/*.png (colour) and docs/guide/shots_bw/*.png (greyscale, lightened, with
+black-and-white badges, for printing). Numbered badges match the steps in the guide.
 """
 import os
 import sys
@@ -20,7 +21,9 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 import main as lab  # noqa: E402
 
 OUT = os.path.join(ROOT, "docs", "guide", "shots")
+OUT_BW = os.path.join(ROOT, "docs", "guide", "shots_bw")
 os.makedirs(OUT, exist_ok=True)
+os.makedirs(OUT_BW, exist_ok=True)
 app = QApplication(sys.argv)
 app.setStyle("Fusion")
 app.setStyleSheet(lab.STYLE)
@@ -76,6 +79,32 @@ def img_rect(x0, y0, x1, y1):
     return (p.x() + a.x(), p.y() + a.y(), p.x() + b.x(), p.y() + b.y())
 
 
+def to_print_grey(im):
+    """Greyscale, with the dark UI lifted to mid-grey so it prints without solid black areas."""
+    g = np.asarray(im.convert("L"), dtype=np.float32) / 255.0
+    out = 45 + 210 * np.power(g, 0.85)
+    return Image.fromarray(out.clip(0, 255).astype(np.uint8)).convert("RGB")
+
+
+def annotate(im, marks, k, bw):
+    d = ImageDraw.Draw(im)
+    for num, (x0, y0, x1, y1) in marks:
+        x0, y0, x1, y1 = (v * k for v in (x0, y0, x1, y1))
+        box = (x0 - 4, y0 - 4, x1 + 4, y1 + 4)
+        r = 17
+        cx, cy = x0 - 4, y0 - 4
+        if bw:
+            d.rounded_rectangle(box, radius=6, outline=(0, 0, 0), width=7)
+            d.rounded_rectangle(box, radius=6, outline=(255, 255, 255), width=3)
+            d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255), outline=(0, 0, 0), width=4)
+            d.text((cx, cy), str(num), font=FONT, fill=(0, 0, 0), anchor="mm")
+        else:
+            d.rounded_rectangle(box, radius=6, outline=RED, width=4)
+            d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=RED, outline=(255, 255, 255), width=2)
+            d.text((cx, cy), str(num), font=FONT, fill=(255, 255, 255), anchor="mm")
+    return im
+
+
 def shot(name, marks=(), crop=None):
     """marks: list of (number, rect). Rects are in window (logical) coordinates."""
     pump(0.2)
@@ -83,18 +112,12 @@ def shot(name, marks=(), crop=None):
     k = pm.width() / ed.width()
     path = os.path.join(OUT, name)
     pm.save(path)
-    im = Image.open(path).convert("RGB")
-    d = ImageDraw.Draw(im)
-    for num, (x0, y0, x1, y1) in marks:
-        x0, y0, x1, y1 = (v * k for v in (x0, y0, x1, y1))
-        d.rounded_rectangle((x0 - 4, y0 - 4, x1 + 4, y1 + 4), radius=6, outline=RED, width=4)
-        r = 17
-        cx, cy = x0 - 4, y0 - 4
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=RED, outline=(255, 255, 255), width=2)
-        d.text((cx, cy), str(num), font=FONT, fill=(255, 255, 255), anchor="mm")
-    if crop:
-        im = im.crop(tuple(int(v * k) for v in crop))
-    im.save(path)
+    raw = Image.open(path).convert("RGB")
+    for out_dir, bw in ((OUT, False), (OUT_BW, True)):
+        im = annotate(to_print_grey(raw) if bw else raw.copy(), marks, k, bw)
+        if crop:
+            im = im.crop(tuple(int(v * k) for v in crop))
+        im.save(os.path.join(out_dir, name))
     print("saved", name)
 
 
